@@ -1,0 +1,138 @@
+- profile_id: P_BAKE_1
+  full_name: Aarav Sharma
+  email: aarav.sharma@example.org
+  city: Kaiserslautern
+  origin_country: India
+  german_level: A2
+  english_level: C1
+  permit_type: student_16b
+  permit_note: Aufenthaltserlaubnis nach § 16b AufenthG (140 ganze / 280 halbe Tage bzw. 20 h/Woche)
+  available_hours_per_week: 20
+  earliest_start_date: "2027-02-01"
+  education:
+    - id: edu_1
+      degree: M.Sc.
+      field: Computer Science
+      institution: RPTU Kaiserslautern-Landau
+      start_date: "10/2025"
+      expected_graduation: "09/2027"
+      grade_german: 1.9
+    - id: edu_2
+      degree: B.Tech.
+      field: Computer Science & Engineering
+      institution: JNTU Hyderabad
+      start_date: "08/2019"
+      expected_graduation: "05/2023"
+      grade_original: "8.1/10 (min passing 5.0)"
+      grade_german: 2.1
+  experience:
+    - id: exp_1
+      role: Software Engineer
+      organization: FinServe Systems Pvt. Ltd.
+      location: Hyderabad
+      start_date: "07/2023"
+      end_date: "08/2025"
+      highlights:
+        - Built REST microservices in Python (FastAPI) and Java (Spring Boot) handling 12k requests/min
+        - Reduced P95 database query latency by 32% through PostgreSQL indexing and Redis caching
+  projects:
+    - id: proj_1
+      name: University Lecture RAG Assistant
+      tech_stack: [Python, FastAPI, FAISS, Docker]
+      summary: Built a local PDF Q&A assistant over 400+ lecture slides with source-page citations
+      url: https://github.com/example/lecture-rag
+  skills: [Python, Java, FastAPI, Spring Boot, PostgreSQL, Redis, Docker, Git, Linux]
+  weak_spots:
+    - No prior work experience in Germany
+    - German currently at A2 (actively taking B1 course at RPTU)
+  links:
+    github: https://github.com/example/aarav
+
+- profile_id: P_BAKE_2
+  full_name: Fatima Malik
+  email: fatima.malik@example.org
+  city: Kaiserslautern
+  origin_country: Pakistan
+  german_level: B1
+  english_level: C1
+  permit_type: student_16b
+  permit_note: Aufenthaltserlaubnis nach § 16b AufenthG
+  available_hours_per_week: 20
+  earliest_start_date: "2027-03-01"
+  education:
+    - id: edu_1
+      degree: M.Sc.
+      field: Data Science
+      institution: RPTU Kaiserslautern-Landau
+      start_date: "04/2025"
+      expected_graduation: "03/2027"
+      grade_german: 2.0
+    - id: edu_2
+      degree: B.S.
+      field: Software Engineering
+      institution: NUST Islamabad
+      start_date: "09/2019"
+      expected_graduation: "06/2023"
+      grade_original: "3.4/4.0 (min passing 2.0)"
+      grade_german: 1.9
+  experience:
+    - id: exp_1
+      role: Junior Data Analyst
+      organization: RetailPulse Analytics
+      location: Lahore
+      start_date: "07/2023"
+      end_date: "06/2024"
+      highlights:
+        - Automated weekly ETL pipelines in Python and SQL saving 8 hours of manual reporting per week
+        - Built churn forecasting baseline using scikit-learn (0.84 ROC-AUC on held-out cohort)
+  projects:
+    - id: proj_1
+      name: Multilingual Document Classifier
+      tech_stack: [Python, PyTorch, Hugging Face Transformers, scikit-learn]
+      summary: Fine-tuned XLM-RoBERTa on German/English support tickets reaching 89% macro-F1
+  skills: [Python, PyTorch, SQL, scikit-learn, pandas, Hugging Face, Git, Docker]
+  weak_spots:
+    - 9-month gap (07/2024–03/2025) preparing for Master's admission, visa, and German A1-A2
+    - No production Kubernetes experience
+  links:
+    github: https://github.com/example/fatima
+
+- profile_id: P_BAKE_3
+  full_name: Chinedu Okafor
+  email: chinedu.okafor@example.org
+  city: Mannheim
+  origin_country: Nigeria
+  german_level: B2
+  english_level: C2
+  permit_type: graduate_20
+  permit_note: Aufenthaltserlaubnis zur Arbeitsplatzsuche nach § 20 AufenthG (unbeschränkte Erwerbstätigkeit erlaubt)
+  available_hours_per_week: 40
+  earliest_start_date: "2027-01-15"
+  education:
+    - id: edu_1
+      degree: M.Sc.
+      field: Artificial Intelligence
+      institution: RPTU Kaiserslautern-Landau
+      start_date: "10/2024"
+      expected_graduation: "11/2026"
+      grade_german: 1.5
+  experience:
+    - id: exp_1
+      role: Student Research Assistant (HiWi)
+      organization: DFKI Kaiserslautern
+      location: Kaiserslautern
+      start_date: "04/2025"
+      end_date: "10/2026"
+      highlights:
+        - Implemented PyTorch evaluation pipelines and quantized local LLM inference benchmarks
+        - Co-authored an internal technical benchmark comparing 4B–9B models on German extraction tasks
+  projects:
+    - id: proj_1
+      name: Real-Time Anomaly Detection Pipeline
+      tech_stack: [Python, PyTorch, FastAPI, Docker, GitHub Actions]
+      summary: End-to-end streaming inference service with automated drift alerts and unit tests
+  skills: [Python, PyTorch, FastAPI, Docker, SQL, GitHub Actions, Linux, MLflow]
+  weak_spots:
+    - No full-time corporate experience outside research institute HiWi role
+  links:
+    github: https://github.com/example/chinedu

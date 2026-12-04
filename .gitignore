@@ -1,0 +1,38 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Secrets & local config
+.env
+.env.*
+!.env.example
+
+# Raw scraped job postings (MUST NEVER BE COMMITTED — §44b UrhG)
+data/raw/
+
+# Personal user data / cached CVs
+*.cv.pdf
+profile.json
+.cache/
+
+# Large model weights / GGUFs / training checkpoints
+*.gguf
+*.bin
+*.safetensors
+*.pt
+outputs/
+checkpoints/
+wandb/
+
+# Generated scratch artifacts
+tmp/
+*.tmp.pdf
+.DS_Store

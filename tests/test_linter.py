@@ -17,7 +17,7 @@ def _strip_html_comments(text: str) -> str:
 def test_all_gold_exemplars_pass_deterministic_linter() -> None:
     router = KnowledgeRouter(Path("knowledge"))
     exemplars = [d for d in router.docs if d.kind == "exemplar"]
-    assert len(exemplars) >= 6
+    assert len(exemplars) >= 8
 
     for ex in exemplars:
         lang = ex.languages[0]

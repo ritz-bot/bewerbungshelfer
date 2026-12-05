@@ -2,6 +2,14 @@
 
 All notable changes to **Bewerbungshelfer** are documented in this file.
 
+## [0.2.0] — 2026-12-05 (Week 6 — Lebenslauf Audit, ATS Typst CV, Bewerbungsmappe Bundler & Final KB)
+- Added `src/bewerbung/pipeline/critique.py`: 0-LLM German Lebenslauf audit (timeline gaps >3 mo, home-country leaks, missing GitHub, unconverted grades, photo ban), frozen `critique.jinja` runner, and JD-grounded CV bullet tailoring with deterministic `entity_grounding` hallucination rejection.
+- Added offline single-column ATS-safe Typst CV template (`src/bewerbung/render/templates/lebenslauf.typ`, `compile_lebenslauf_pdf`) using bundled OFL Inter font with verified top-to-bottom `pymupdf` reading order.
+- Added `src/bewerbung/utils/pdf_bundler.py` supporting **Separate ATS PDFs (ZIP)** vs **Merged `Bewerbungsmappe.pdf` (< 5 MB)**.
+- Integrated **Tab 4 (`Lebenslauf & ATS Studio`)** with live rendered A4 CV preview in `app/streamlit_app.py` and added `bewerbungshelfer cv` CLI subcommand.
+- Completed final Knowledge Base expansion: **26 norm docs + 8 independent gold exemplars** (all passing `linter.py` with 0 errors).
+- Expanded test suite (`tests/test_week6_cv_and_bundler.py`) → **70 / 70 `pytest` passing**, **0 `ruff` errors**.
+
 ## [0.1.0] — 2026-12-05 (Phase 1–3 Complete & Canonical Prompts Frozen)
 
 ### Week 5 (Phase 3 — Automated Eval Harness, Cross-Family Judge, Calibration & Prompt Freeze)

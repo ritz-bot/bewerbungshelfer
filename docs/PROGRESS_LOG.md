@@ -176,3 +176,23 @@ A factual, chronological log of everything built, measured, debugged, and locked
 ### Verification Snapshot (`v0.1.0`)
 - **`pytest -v`:** **66 / 66 passed** in 2.08s.
 - **`ruff check src data_pipeline eval tests app`:** **All checks passed (0 errors).**
+
+---
+
+## 2026-12-05 — Week 6 (Phase 4a / `v0.2.0`): Lebenslauf Audit, Grounded Bullet Tailoring, ATS Typst CV, PDF Bundler & Final KB
+
+### Built & Verified
+- **German Lebenslauf Audit & Grounded Bullet Tailoring (`src/bewerbung/pipeline/critique.py`):**
+  - `audit_lebenslauf_deterministic()`: 0-LLM audit catching unexplained timeline gaps `>3 months` (`detect_timeline_gaps()`), non-German home-country fields (religion/caste, marital status, parents' names, passport/ID numbers), missing GitHub/portfolio URLs, unconverted foreign grades, and AGG photo-ban reminders.
+  - `tailor_cv_bullets()`: Rewrites existing CV bullets for a target JD while running `check_entity_grounding()` on every proposed bullet — automatically blocking and reverting any hallucinated tool, skill, or metric (`0%` invented experience guarantee).
+  - `run_llm_document_critique()`: Wired directly to the frozen `v0.1.0` `critique.jinja` prompt.
+- **Offline Single-Column ATS Typst CV (`src/bewerbung/render/templates/lebenslauf.typ`, `compiler.py`):**
+  - Bundled OFL Inter typography matching `anschreiben.typ` (`#1E3A5F` Navy), JSON `sys_inputs` (zero markup injection), bilingual DE/EN section headings, verified 1-page visual PNG render and 100% clean top-to-bottom `pymupdf` ATS reading order.
+- **Application PDF Bundler (`src/bewerbung/utils/pdf_bundler.py`):**
+  - Dual export mode: **Separate ATS PDFs (ZIP)** (recommended for Personio/Workday/SuccessFactors) vs **Merged `Bewerbungsmappe.pdf`** (Anschreiben → Lebenslauf → attachments, deflate compressed, `< 5 MB` portal limit check).
+- **Tab 4 & CLI Integration:** Added **Tab 4 (`4 · Lebenslauf & ATS Studio`)** to `app/streamlit_app.py` (with live rendered A4 Typst CV preview + instant bundler download) and `bewerbungshelfer cv` subcommand to `src/bewerbung/cli.py`.
+- **Final KB Expansion (`knowledge/`):** Added 8 specialized norm/phrase/work-rule docs (ATS portals, non-CS pivot, early-semester zero-experience, salary framing, Arbeitszeugnis, EU Blue Card transition, short remaining study, GitHub evidence) + 2 independent gold exemplars (`abschlussarbeit_de_industry.md`, `junior_en_berlin_startup.md`) → **26 norm docs + 8 independent gold exemplars** (all 8 pass `linter.py` with 0 errors).
+
+### Verification Snapshot (`v0.2.0`)
+- **`pytest -v`:** **70 / 70 passed** (including 4-tab headless Streamlit `AppTest`, ATS single-column reading-order check, grounded bullet anti-hallucination guard, both bundler modes, and all 8 gold exemplars).
+- **`ruff check src data_pipeline eval tests app`:** **All checks passed (0 errors).**

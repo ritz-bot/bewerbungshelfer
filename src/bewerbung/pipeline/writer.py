@@ -23,6 +23,13 @@ _DETERMINISTIC_ONLY_DOC_IDS = {
     "photo-policy-agg",
     "formal-register-salutations",
     "cv-german-norms",
+    "ats-portal-formatting",
+    "arbeitszeugnis-and-references",
+    "salary-expectation-framing",
+    "non-cs-pivot-framing",
+    "first-semester-no-exp-framing",
+    "short-remaining-study-strategy",
+    "github-portfolio-evidence",
 }
 
 

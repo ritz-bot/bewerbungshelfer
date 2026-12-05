@@ -174,4 +174,4 @@ def test_streamlit_app_boots_cleanly_in_headless_apptest() -> None:
     at = AppTest.from_file(str(app_file), default_timeout=15)
     at.run()
     assert not at.exception, f"Streamlit app raised an exception on boot: {at.exception}"
-    assert len(at.tabs) == 3
+    assert len(at.tabs) == 4

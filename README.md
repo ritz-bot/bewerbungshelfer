@@ -2,7 +2,7 @@
 
 Open-source, local-first German tech job-application assistant for international students and non-EU graduates applying to **Werkstudent**, **Praktikum**, **HiWi / Abschlussarbeit**, and entry-level tech roles (AI/ML, Software Engineering, Data Science) in Germany.
 
-> **Current Status:** **`v0.1.0` Released (Weeks 0–5 Complete)** — `66/66 pytest` passing, `0 ruff` errors, 3-tab Editorial Streamlit Studio (with live A4 DIN 5008 PDF preview) + CLI, frozen copyright-clean eval set (`SHA256SUMS`), **canonical prompts frozen at `v0.1.0`**, and empirical 3-system eval report (`zeroshot_9b` 0% → `pipeline_9b` 100% gate pass; untuned `pipeline_4b` 66.7% confirming QLoRA+ORPO distillation target). Next up: **Week 6 (`v0.2.0`)** — Lebenslauf audit, grounded bullet tailoring & ATS Typst CV tab.
+> **Current Status:** **`v0.2.0` Released (Weeks 0–6 Complete)** — `70/70 pytest` passing, `0 ruff` errors, 4-tab Editorial Streamlit Studio (Job Fit & Triage · Anschreiben Studio + Live A4 PDF · 0-LLM `Bewerbungs-Check` · **Lebenslauf & ATS CV Studio + `Bewerbungsmappe.pdf` Bundler**), CLI (`generate`, `check`, `parse-cv`, `grade`, `cv`), frozen copyright-clean eval set (`SHA256SUMS`), frozen `v0.1.0` canonical prompts, and complete **26 KB norms + 8 gold exemplars**. Next up: **Weeks 7–10** — Synthetic dataset generation + Kaggle `T4 x2` QLoRA SFT & ORPO fine-tuning of `Qwen3.5-4B`!
 
 ---
 

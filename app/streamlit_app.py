@@ -53,6 +53,11 @@ from bewerbung.parsing.cv_parser import (
     parse_cv_to_profile,
 )
 from bewerbung.parsing.schemas import CandidateProfile, FitReport
+from bewerbung.pipeline.critique import (
+    TailoredBulletResult,
+    audit_lebenslauf_deterministic,
+    tailor_cv_bullets,
+)
 from bewerbung.pipeline.orchestrator import ApplicationPackage, finalize_letter_with_gate
 from bewerbung.pipeline.triage import run_triage
 from bewerbung.pipeline.writer import (
@@ -60,8 +65,9 @@ from bewerbung.pipeline.writer import (
     stream_writer,
     translate_letter_to_english,
 )
-from bewerbung.render.compiler import compile_anschreiben_pdf
+from bewerbung.render.compiler import compile_anschreiben_pdf, compile_lebenslauf_pdf
 from bewerbung.utils.grade_conversion import GRADE_PRESETS, convert_bavarian_grade
+from bewerbung.utils.pdf_bundler import ExportMode, bundle_application_pdfs
 
 st.set_page_config(
     page_title="Bewerbungshelfer — German Tech Application Studio",
@@ -192,6 +198,7 @@ def _init_session_state() -> None:
         "en_translation": "",
         "check_draft": "",
         "studio_view": "Fact-Check Audit",
+        "tailored_bullets": [],
     }
     for key, val in defaults.items():
         if key not in st.session_state:
@@ -963,17 +970,226 @@ def _render_tab_check() -> None:
                     st.error(f"**[{claim.category.upper()}]** `{claim.claim}` — {claim.message}")
 
 
+def _render_tab_lebenslauf(llm_client: LLMClient | None) -> None:
+    profile: CandidateProfile | None = st.session_state.get("profile")
+    if profile is None:
+        st.markdown(
+            """
+            <div class="bh-card">
+              <div class="bh-card-title">Lebenslauf &amp; ATS CV Studio</div>
+              <p style="margin:0;color:#475569;">
+                Load your CV (or a Demo Persona) in <strong>Tab 1 · Profile &amp; Job Fit</strong>
+                to run the 0-LLM German Lebenslauf audit, tailor bullets to a JD with zero
+                invented skills, export a single-column ATS Typst CV, and bundle
+                <code>Bewerbungsmappe.pdf</code>.
+              </p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        return
+
+    fit_report: FitReport | None = st.session_state.get("fit_report")
+    cv_ext = st.session_state.get("cv_extraction")
+    raw_cv_text = cv_ext.raw_text if cv_ext is not None else ""
+    photo_forbid = bool(fit_report and fit_report.parsed_jd.photo_explicitly_forbidden)
+
+    left_col, right_col = st.columns([1.05, 0.95], gap="large")
+
+    with left_col:
+        # 1. Zero-LLM German Lebenslauf Norms Audit
+        st.markdown(
+            '<div class="bh-card-title">1 · German Lebenslauf Audit (0-LLM)</div>',
+            unsafe_allow_html=True,
+        )
+        audit = audit_lebenslauf_deterministic(
+            profile, raw_cv_text=raw_cv_text, photo_forbidden=photo_forbid
+        )
+        audit_pills = _pill(
+            "AUDIT PASS ✅" if audit.passed else "ACTION NEEDED ⚠️",
+            "green" if audit.passed else "amber",
+        ) + _pill(f"{len(audit.findings)} Finding(s)", "slate")
+        st.markdown(f'<div class="bh-pills">{audit_pills}</div>', unsafe_allow_html=True)
+
+        if not audit.findings:
+            st.success("No timeline gaps (>3 mo), home-country leaks, or missing portfolio links!")
+        else:
+            for f in audit.findings:
+                msg = f"**[{f.code}]** {f.message} — _{f.suggested_fix}_"
+                if f.severity == "high":
+                    st.error(msg)
+                elif f.severity == "medium":
+                    st.warning(msg)
+                else:
+                    st.info(msg)
+
+        st.divider()
+
+        # 2. JD-Grounded Bullet Tailoring (Optional LLM + Deterministic Grounding Guard)
+        st.markdown(
+            '<div class="bh-card-title">2 · Grounded CV Bullet Tailoring (0 Invented Skills)</div>',
+            unsafe_allow_html=True,
+        )
+        jd_text = str(st.session_state.get("jd_text") or "").strip()
+        cv_lang = st.segmented_control(
+            "CV Language",
+            ["de", "en"],
+            default="en" if (fit_report and fit_report.parsed_jd.language == "en") else "de",
+            label_visibility="collapsed",
+        )
+        lang_val = "en" if cv_lang == "en" else "de"
+        headline = st.text_input(
+            "Optional 1-Line CV Headline",
+            value="",
+            placeholder="e.g. M.Sc. Computer Science · Python, FastAPI, Docker & Applied AI",
+        )
+
+        if st.button(
+            "✨ Tailor Existing CV Bullets to Tab-1 JD",
+            disabled=not jd_text,
+            use_container_width=True,
+        ):
+            if llm_client is None:
+                st.error("Select Local Ollama or enter a BYOK API key in the sidebar.")
+            else:
+                with st.spinner("Tailoring bullets with deterministic anti-hallucination guard..."):
+                    try:
+                        tailored, _ = tailor_cv_bullets(
+                            profile=profile,
+                            jd_text=jd_text,
+                            llm_client=llm_client,
+                            language=lang_val,
+                        )
+                        st.session_state["tailored_bullets"] = tailored
+                        st.rerun()
+                    except Exception as exc:
+                        st.error(f"Bullet tailoring failed: {exc}")
+
+        tailored_list: list[TailoredBulletResult] = st.session_state.get("tailored_bullets") or []
+        use_tailored = False
+        if tailored_list:
+            use_tailored = st.checkbox(
+                "Apply grounded tailored bullets to compiled ATS CV PDF", value=True
+            )
+            with st.expander("Review Grounded Bullet Diff", expanded=True):
+                for item in tailored_list:
+                    st.markdown(f"**{item.item_id}**")
+                    for b in item.tailored_bullets:
+                        st.markdown(f"- {b}")
+                    for blocked in item.rejected_for_grounding:
+                        st.warning(f"Blocked ungrounded rewrite: {blocked}")
+
+        tailored_map = (
+            {item.item_id: item.tailored_bullets for item in tailored_list}
+            if use_tailored
+            else None
+        )
+        compiled_cv = compile_lebenslauf_pdf(
+            profile=profile,
+            language=lang_val,
+            headline=headline,
+            tailored_bullets_by_id=tailored_map,
+        )
+
+        st.divider()
+
+        # 3. Bewerbungsmappe Bundler (Separate ATS ZIP vs Merged <5 MB PDF)
+        st.markdown(
+            '<div class="bh-card-title">3 · Export &amp; Bewerbungsmappe Bundler</div>',
+            unsafe_allow_html=True,
+        )
+        export_choice = st.radio(
+            "Portal Export Mode",
+            [
+                "Separate ATS PDFs (ZIP — recommended for Personio / Workday)",
+                "Merged Bewerbungsmappe.pdf (<5 MB — email / Mittelstand / Chair)",
+            ],
+            index=0,
+        )
+        export_mode: ExportMode = "separate" if export_choice.startswith("Separate") else "merged"
+        extra_files = st.file_uploader(
+            "Optional Attachments (Immatrikulationsbescheinigung, Notenspiegel, Zeugnisse)",
+            type=["pdf"],
+            accept_multiple_files=True,
+        )
+
+        bundle_docs: list[tuple[str, bytes]] = []
+        pkg: ApplicationPackage | None = st.session_state.get("app_package")
+        if pkg is not None:
+            bundle_docs.append((pkg.compiled_pdf.filename, pkg.compiled_pdf.pdf_bytes))
+        bundle_docs.append((compiled_cv.filename, compiled_cv.pdf_bytes))
+        for ef in extra_files or []:
+            bundle_docs.append((ef.name, ef.getvalue()))
+
+        role_title = fit_report.parsed_jd.role_title if fit_report else None
+        bundled = bundle_application_pdfs(
+            documents=bundle_docs,
+            full_name=profile.full_name,
+            mode=export_mode,
+            role_title=role_title,
+            language=lang_val,
+        )
+        size_pill = _pill(
+            f"{bundled.size_mb:.2f} MB · {bundled.page_count}p",
+            "green" if bundled.within_size_limit else "red",
+        )
+        inc_label = "Anschreiben + CV" if pkg is not None else "CV only (generate letter in Tab 2)"
+        st.markdown(
+            f'<div class="bh-pills">{size_pill}{_pill(inc_label, "slate")}</div>',
+            unsafe_allow_html=True,
+        )
+        for warn in bundled.warnings:
+            st.warning(warn)
+        st.download_button(
+            label=f"📦 Download {bundled.filename}",
+            data=bundled.payload_bytes,
+            file_name=bundled.filename,
+            mime=bundled.mime_type,
+            type="primary",
+            use_container_width=True,
+        )
+
+    with right_col:
+        ats_pill = _pill(
+            f"100% ATS Single-Column · {compiled_cv.page_count}p",
+            "green" if compiled_cv.page_count <= 2 else "amber",
+        )
+        st.markdown(
+            f'<div class="bh-card-title">Live ATS Typst Lebenslauf Preview</div>'
+            f'<div class="bh-pills">{ats_pill}{_pill(compiled_cv.filename, "slate")}</div>',
+            unsafe_allow_html=True,
+        )
+        st.download_button(
+            label=f"⬇️ Download ATS Lebenslauf ({compiled_cv.page_count}p PDF)",
+            data=compiled_cv.pdf_bytes,
+            file_name=compiled_cv.filename,
+            mime="application/pdf",
+            type="primary",
+            use_container_width=True,
+        )
+        png_bytes = render_pdf_preview_png(compiled_cv.pdf_bytes, dpi=150)
+        if png_bytes:
+            st.image(png_bytes, use_container_width=True)
+            st.markdown(
+                f'<div class="bh-paper-caption">'
+                f"Single-Column ATS Typst CV · Page 1 of {compiled_cv.page_count} · "
+                f"Bundled OFL Inter</div>",
+                unsafe_allow_html=True,
+            )
+
+
 def main() -> None:
     _init_session_state()
     st.markdown(_STUDIO_CSS, unsafe_allow_html=True)
     llm_client, lt_mode, backend_label, is_local, is_external = _build_sidebar()
     _render_hero_header(backend_label, is_local, is_external)
 
-    tab1, tab2, tab3 = st.tabs(
+    tab1, tab2, tab3, tab4 = st.tabs(
         [
             "1 · Profile & Job Fit",
             "2 · Anschreiben Studio & Live PDF",
             "3 · Bewerbungs-Check (0-LLM)",
+            "4 · Lebenslauf & ATS Studio",
         ]
     )
     with tab1:
@@ -982,6 +1198,8 @@ def main() -> None:
         _render_tab_studio(llm_client, lt_mode)
     with tab3:
         _render_tab_check()
+    with tab4:
+        _render_tab_lebenslauf(llm_client)
 
 
 if __name__ == "__main__":

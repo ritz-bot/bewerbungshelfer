@@ -11,8 +11,8 @@ def test_kb_loads_core_norms_and_exemplars() -> None:
     router = KnowledgeRouter(Path("knowledge"))
     norms = [d for d in router.docs if d.kind == "norm"]
     exemplars = [d for d in router.docs if d.kind == "exemplar"]
-    assert len(norms) == 18
-    assert len(exemplars) == 6
+    assert len(norms) == 26
+    assert len(exemplars) == 8
 
 
 def test_route_werkstudent_non_eu_always_includes_16b_and_norms() -> None:

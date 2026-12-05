@@ -17,6 +17,7 @@ from bewerbung.utils.salutation import build_closing, build_salutation, format_a
 RENDER_DIR = Path(__file__).resolve().parent
 FONTS_DIR = RENDER_DIR / "fonts"
 ANSCHREIBEN_TEMPLATE = RENDER_DIR / "templates" / "anschreiben.typ"
+LEBENSLAUF_TEMPLATE = RENDER_DIR / "templates" / "lebenslauf.typ"
 
 
 @dataclass(slots=True)
@@ -158,4 +159,180 @@ def compile_anschreiben_pdf(
         is_one_page=(page_count == 1),
         filename=filename,
         plain_text_letter=plain_text,
+    )
+
+
+def build_cv_filename(full_name: str, *, language: str = "de") -> str:
+    prefix = "CV" if language == "en" else "Lebenslauf"
+    return f"{prefix}_{_slugify(full_name, max_len=32)}.pdf"
+
+
+def _format_permit_availability(profile: CandidateProfile, *, language: str) -> str:
+    parts: list[str] = []
+    if profile.earliest_start_date:
+        label = "Available from" if language == "en" else "Verfügbar ab"
+        parts.append(f"{label} {profile.earliest_start_date}")
+    if profile.available_hours_per_week:
+        unit = "h/week" if language == "en" else "Std./Woche"
+        parts.append(f"{profile.available_hours_per_week} {unit}")
+    if profile.permit_note:
+        parts.append(profile.permit_note)
+    elif profile.permit_type == "student_16b":
+        parts.append(
+            "Student residence permit (§ 16b AufenthG: 140 full / 280 half days or 20 h/week)"
+            if language == "en"
+            else (
+                "Aufenthaltserlaubnis § 16b AufenthG "
+                "(140 ganze / 280 halbe Tage bzw. 20 Std./Woche)"
+            )
+        )
+    elif profile.permit_type == "graduate_20":
+        parts.append(
+            "Graduate job-seeker permit (§ 20 AufenthG, unrestricted work)"
+            if language == "en"
+            else "Aufenthaltserlaubnis § 20 AufenthG (uneingeschränkte Erwerbstätigkeit)"
+        )
+    return " · ".join(parts)
+
+
+def compile_lebenslauf_pdf(
+    *,
+    profile: CandidateProfile,
+    language: str = "de",
+    headline: str = "",
+    tailored_bullets_by_id: dict[str, list[str]] | None = None,
+    out_path: Path | None = None,
+) -> CompiledPDFResult:
+    """Compile a single-column ATS-safe German/English Lebenslauf PDF with bundled Inter font."""
+    lang = "en" if language == "en" else "de"
+    overrides = tailored_bullets_by_id or {}
+
+    contact_parts = [p for p in (profile.city, profile.email, profile.phone) if p]
+    for key in ("github", "linkedin", "portfolio"):
+        if profile.links.get(key):
+            contact_parts.append(profile.links[key].replace("https://", "").replace("http://", ""))
+
+    exp_rows = []
+    for exp in profile.experience:
+        end_label = exp.end_date or ("Present" if lang == "en" else "Heute")
+        exp_rows.append(
+            {
+                "role": exp.role,
+                "organization": exp.organization,
+                "location": exp.location or "",
+                "dates": f"{exp.start_date} – {end_label}",
+                "bullets": overrides.get(exp.id) or list(exp.highlights),
+            }
+        )
+
+    edu_rows = []
+    for edu in profile.education:
+        start = edu.start_date or ""
+        end = edu.expected_graduation or ("Present" if lang == "en" else "Heute")
+        dates = f"{start} – {end}".strip(" –")
+        grade_parts: list[str] = []
+        if edu.grade_german is not None:
+            g_raw = f"{edu.grade_german:.1f}"
+            g_str = g_raw.replace(".", ",") if lang == "de" else g_raw
+            grade_parts.append(
+                f"German grade: {g_str}" if lang == "en" else f"Notendurchschnitt: {g_str}"
+            )
+        if edu.grade_original:
+            grade_parts.append(f"Original: {edu.grade_original}")
+        edu_rows.append(
+            {
+                "degree": edu.degree,
+                "field": edu.field,
+                "institution": edu.institution,
+                "dates": dates,
+                "grade_line": " · ".join(grade_parts),
+            }
+        )
+
+    proj_rows = []
+    for proj in profile.projects:
+        proj_rows.append(
+            {
+                "name": proj.name,
+                "tech_line": ", ".join(proj.tech_stack),
+                "bullets": overrides.get(proj.id) or [proj.summary],
+                "url": (proj.url or "").replace("https://", "").replace("http://", ""),
+            }
+        )
+
+    lang_line = (
+        f"German ({profile.german_level}) · English ({profile.english_level})"
+        if lang == "en"
+        else f"Deutsch ({profile.german_level}) · Englisch ({profile.english_level})"
+    )
+
+    headings = (
+        {
+            "experience": "Experience",
+            "education": "Education",
+            "projects": "Selected Technical Projects",
+            "skills": "Skills, Languages & Work Authorization",
+        }
+        if lang == "en"
+        else {
+            "experience": "Berufserfahrung",
+            "education": "Ausbildung",
+            "projects": "Ausgewählte Projekte",
+            "skills": "Kenntnisse, Sprachen & Rahmenbedingungen",
+        }
+    )
+    labels = (
+        {
+            "tech_skills": "Technologies",
+            "languages": "Languages",
+            "availability": "Availability & Permit",
+        }
+        if lang == "en"
+        else {
+            "tech_skills": "Technologien",
+            "languages": "Sprachen",
+            "availability": "Verfügbarkeit & Aufenthalt",
+        }
+    )
+
+    payload = {
+        "language": lang,
+        "doc_title": f"{'CV' if lang == 'en' else 'Lebenslauf'} — {profile.full_name}",
+        "full_name": profile.full_name,
+        "contact_line": "  |  ".join(contact_parts),
+        "headline": headline.strip(),
+        "experience": exp_rows,
+        "education": edu_rows,
+        "projects": proj_rows,
+        "skills_line": ", ".join(profile.skills),
+        "languages_line": lang_line,
+        "availability_line": _format_permit_availability(profile, language=lang),
+        "headings": headings,
+        "labels": labels,
+    }
+
+    pdf_bytes = typst.compile(
+        str(LEBENSLAUF_TEMPLATE),
+        sys_inputs={"data": json.dumps(payload, ensure_ascii=False)},
+        font_paths=[str(FONTS_DIR)],
+    )
+
+    doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+    try:
+        page_count = len(doc)
+        extracted_text = "\n\n".join(page.get_text("text") for page in doc).strip()
+    finally:
+        doc.close()
+
+    filename = build_cv_filename(profile.full_name, language=lang)
+    if out_path is not None:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_bytes(pdf_bytes)
+
+    return CompiledPDFResult(
+        pdf_bytes=pdf_bytes,
+        page_count=page_count,
+        is_one_page=(page_count == 1),
+        filename=filename,
+        plain_text_letter=extracted_text,
     )

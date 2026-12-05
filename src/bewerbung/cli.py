@@ -10,7 +10,9 @@ from bewerbung import __version__
 from bewerbung.checks.linter import lint_letter
 from bewerbung.llm.client import LLMClient, LLMConfig
 from bewerbung.parsing.cv_parser import extract_cv_text, parse_cv_to_profile
+from bewerbung.pipeline.critique import audit_lebenslauf_deterministic
 from bewerbung.pipeline.orchestrator import generate_application
+from bewerbung.render.compiler import compile_lebenslauf_pdf
 from bewerbung.utils.grade_conversion import convert_bavarian_grade
 
 
@@ -121,6 +123,30 @@ def _cmd_grade(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_cv(args: argparse.Namespace) -> int:
+    cfg = LLMConfig.from_env()
+    if args.model:
+        cfg.model = args.model
+    profile, ext, _ = parse_cv_to_profile(args.cv, LLMClient(cfg))
+    audit = audit_lebenslauf_deterministic(
+        profile, raw_cv_text=ext.raw_text, photo_forbidden=args.no_photo
+    )
+    print(
+        f"Lebenslauf Audit: {'PASS' if audit.passed else 'WARNINGS'} | "
+        f"Findings: {len(audit.findings)}"
+    )
+    for finding in audit.findings:
+        print(f"  [{finding.severity.upper()}] {finding.code}: {finding.message}")
+        print(f"     Fix: {finding.suggested_fix}")
+    if args.out is not None:
+        args.out.mkdir(parents=True, exist_ok=True)
+        res = compile_lebenslauf_pdf(profile=profile, language=args.language)
+        out_file = args.out / res.filename
+        out_file.write_bytes(res.pdf_bytes)
+        print(f"Saved ATS Typst CV ({res.page_count}p): {out_file}")
+    return 0 if audit.passed else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="bewerbungshelfer",
@@ -163,6 +189,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_gr.add_argument("--max", type=float, required=True)
     p_gr.add_argument("--min", type=float, required=True)
     p_gr.set_defaults(func=_cmd_grade)
+
+    p_cv_audit = sub.add_parser("cv", help="Run German Lebenslauf audit & compile ATS Typst CV")
+    p_cv_audit.add_argument("--cv", type=Path, required=True, help="CV PDF or profile YAML/JSON")
+    p_cv_audit.add_argument("--out", type=Path, default=None, help="Output folder for ATS CV PDF")
+    p_cv_audit.add_argument("--language", choices=["de", "en"], default="de")
+    p_cv_audit.add_argument("--no-photo", action="store_true")
+    p_cv_audit.add_argument("--model", default=None)
+    p_cv_audit.set_defaults(func=_cmd_cv)
 
     return parser
 

@@ -40,3 +40,10 @@ tmp/
 *.tmp.pdf
 training/notebooks/notebook*.ipynb
 .DS_Store
+
+# Internal planning & working notes (kept local only)
+PLAN.md
+ROADMAP.md
+docs/PROGRESS_LOG.md
+docs/DECISIONS.md
+docs/HF_SPACE_DEPLOY.md

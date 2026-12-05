@@ -2,7 +2,7 @@
 
 Open-source, local-first German tech job-application assistant for international students and non-EU graduates applying to **Werkstudent**, **Praktikum**, **HiWi / Abschlussarbeit**, and entry-level tech roles (AI/ML, Software Engineering, Data Science) in Germany.
 
-> **Current Status:** **Weeks 0–3 (`v0.1.0-alpha` + Frozen Eval Suite) Complete** — `56/56 pytest` passing, `0 ruff` errors, working end-to-end CLI generating 1-page DIN 5008 PDFs (DE & EN), **frozen copyright-clean eval set** (`28 personas + 100 JDs + 30 traps + 30 flawed/controls`, `SHA256SUMS` locked), `docs/ARCHITECTURE.md`, and 18 KB norms + 6 gold exemplars. Next up: **Week 4** (3-tab Streamlit UI, GitHub CI, HF Space & classmate beta).
+> **Current Status:** **Weeks 0–4 (`v0.1.0-beta` Ready) Complete** — `61/61 pytest` passing (incl. headless Streamlit `AppTest`), `0 ruff` errors, 3-tab local-first Streamlit UI + CLI, frozen copyright-clean eval suite (`SHA256SUMS`), GitHub CI + LanguageTool Docker job, `PRIVACY.md`, `CONTRIBUTING.md`, and HF Space deployment config. Next up: **Week 5** (4-system automated eval + Human Round 1 + prompt freeze + public `v0.1.0`).
 
 ---
 
@@ -17,6 +17,9 @@ Open-source, local-first German tech job-application assistant for international
 | [`docs/PROGRESS_LOG.md`](./docs/PROGRESS_LOG.md) | Chronological engineering log of live bugs caught, fixes, and measurements |
 | [`eval/eval_set/README.md`](./eval/eval_set/README.md) | Frozen copyright-clean held-out evaluation suite (`28 personas`, `100 JDs`, `30 traps`, `30 flawed/controls`, `SHA256SUMS`) |
 | [`eval/bakeoff/results.md`](./eval/bakeoff/results.md) | 120-generation Week-0 local model bake-off results on Apple M2 Pro (16 GB) |
+| [`PRIVACY.md`](./PRIVACY.md) | Zero-telemetry local-first guarantee, BYOK disclosure, and legal/accuracy disclaimers |
+| [`CONTRIBUTING.md`](./CONTRIBUTING.md) | Non-coder Markdown KB PR guide + Python dev workflow |
+| [`docs/HF_SPACE_DEPLOY.md`](./docs/HF_SPACE_DEPLOY.md) | Free CPU Hugging Face Space setup (0-LLM tools + BYOK with zero embedded keys) |
 | [`CHANGELOG.md`](./CHANGELOG.md) | Versioned project changelog |
 
 ---
@@ -34,14 +37,17 @@ Open-source, local-first German tech job-application assistant for international
 
 ---
 
-## Quickstart (CLI & Development)
+## Quickstart (Web UI, CLI & Development)
 
 ```bash
 uv sync --dev
 .venv/bin/pytest -v
-.venv/bin/ruff check src data_pipeline eval tests
+.venv/bin/ruff check src data_pipeline eval tests app
 
-# Generate a 1-page DIN 5008 Form B PDF locally via Ollama (default: qwen3.5:9b)
+# Launch the 3-tab local-first Streamlit Web App
+.venv/bin/streamlit run app/streamlit_app.py
+
+# Or generate a 1-page DIN 5008 Form B PDF directly via CLI (Ollama default: qwen3.5:9b)
 .venv/bin/bewerbungshelfer generate \
   --jd path/to/job.txt \
   --cv path/to/cv.pdf \

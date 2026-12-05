@@ -1,0 +1,28 @@
+name: German Norm or Legal Rule Correction (KB)
+description: Suggest a correction or addition to our Markdown Knowledge Base (no Python required!)
+title: "[KB] "
+labels: ["knowledge-base"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Help improve German application norms, phrasing, or § 16b / § 20 AufenthG documentation under `knowledge/`. You can also open a direct Markdown PR — see `CONTRIBUTING.md`.
+  - type: input
+    id: file
+    attributes:
+      label: Knowledge Base file or topic
+      placeholder: "e.g., knowledge/work_rules/student_permit_16b.md or Duden salutation rule"
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Suggested correction or improvement
+      placeholder: Explain what is inaccurate, outdated, or unnatural in German.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official source URL (if applicable)
+      placeholder: "e.g., https://www.gesetze-im-internet.de/... or Duden / DIN 5008 reference"

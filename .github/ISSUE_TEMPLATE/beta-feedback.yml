@@ -1,0 +1,45 @@
+name: Beta Tester Feedback
+description: Report a bug, UX friction, or PDF/prompt issue from trying Bewerbungshelfer
+title: "[Beta] "
+labels: ["beta-feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing **Bewerbungshelfer**! Please **do NOT paste personal CVs, phone numbers, or real addresses** here — redact or summarize instead.
+  - type: dropdown
+    id: mode
+    attributes:
+      label: How did you run Bewerbungshelfer?
+      options:
+        - Local Ollama (Streamlit UI)
+        - Local Ollama (CLI)
+        - Hugging Face Space (0-LLM Tools)
+        - Hugging Face Space (BYOK API)
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model & Hardware (if using LLM)
+      placeholder: "e.g., qwen3.5:9b on MacBook M2 16 GB"
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area affected
+      options:
+        - CV PDF Parsing / ATS Check
+        - Job Fit & Triage (Tab 1)
+        - Anschreiben Studio / DIN 5008 PDF (Tab 2)
+        - Bewerbungs-Check 0-LLM Linter (Tab 3)
+        - Bavarian Grade Calculator
+        - Installation / Docs
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened vs. what you expected?
+      placeholder: Describe the issue (no real personal CV data please).
+    validations:
+      required: true

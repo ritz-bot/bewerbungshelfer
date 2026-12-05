@@ -6,6 +6,7 @@ import json
 import os
 import re
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any, TypeVar
 from urllib.parse import urlparse
@@ -166,6 +167,45 @@ class LLMClient:
             completion_tokens=int(getattr(usage, "completion_tokens", 0) or 0),
             latency_s=round(latency_s, 3),
         )
+
+    def complete_stream(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        model: str | None = None,
+        temperature: float = 0.3,
+        max_tokens: int = 2048,
+        enable_thinking: bool | None = None,
+    ) -> Iterator[str]:
+        """Stream raw text deltas from the OpenAI-compatible chat endpoint."""
+        target_model = model or self.config.model
+        use_thinking = (
+            self.config.enable_thinking if enable_thinking is None else enable_thinking
+        )
+        kwargs: dict[str, Any] = {
+            "model": target_model,
+            "messages": messages,
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+            "stream": True,
+        }
+        if not use_thinking:
+            kwargs["reasoning_effort"] = "none"
+
+        try:
+            stream = self._client.chat.completions.create(**kwargs)
+        except BadRequestError:
+            kwargs.pop("reasoning_effort", None)
+            stream = self._client.chat.completions.create(**kwargs)
+
+        for chunk in stream:
+            choices = getattr(chunk, "choices", None) or []
+            if not choices:
+                continue
+            delta = getattr(choices[0], "delta", None)
+            content = getattr(delta, "content", None) if delta is not None else None
+            if content:
+                yield str(content)
 
     def complete_json(
         self,

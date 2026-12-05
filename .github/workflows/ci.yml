@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    name: Ruff + Pytest (incl. Bundled-Font Typst & Frozen Eval Lock)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.9.13"
+
+      - name: Set up Python 3.11
+        run: uv python install 3.11
+
+      - name: Install dependencies
+        run: uv sync --dev
+
+      - name: Ruff lint
+        run: uv run ruff check src data_pipeline eval tests app
+
+      - name: Pytest suite
+        run: uv run pytest -v
+
+  languagetool-smoke:
+    name: LanguageTool Docker Grammar Smoke Check
+    runs-on: ubuntu-latest
+    services:
+      languagetool:
+        image: erikvl87/languagetool:latest
+        ports:
+          - 8010:8010
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.9.13"
+
+      - name: Set up Python 3.11
+        run: uv python install 3.11
+
+      - name: Install dependencies
+        run: uv sync --dev
+
+      - name: Wait for LanguageTool readiness
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf "http://localhost:8010/v2/languages" > /dev/null; then
+              echo "LanguageTool is ready."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "LanguageTool timed out"
+          exit 1
+
+      - name: Smoke-check German gold exemplars against LanguageTool Docker
+        run: |
+          uv run python -c "
+          import re
+          from pathlib import Path
+          from bewerbung.checks.languagetool import check_languagetool
+          from bewerbung.kb.router import KnowledgeRouter
+
+          router = KnowledgeRouter(Path('knowledge'))
+          de_exemplars = [d for d in router.docs if d.kind == 'exemplar' and 'de' in d.languages]
+          assert de_exemplars, 'No German exemplars found'
+          for ex in de_exemplars:
+              body = re.sub(r'<!--.*?-->', '', ex.content.split('---', 2)[-1], flags=re.DOTALL).strip()
+              rep = check_languagetool(body, language='de', mode='docker')
+              print(f'{ex.doc_id}: errors_per_100w={rep.errors_per_100w} (matches={rep.match_count})')
+              assert rep.errors_per_100w is not None and rep.errors_per_100w <= 2.5, (
+                  f'{ex.doc_id} exceeded LT smoke threshold: {rep.issues}'
+              )
+          "

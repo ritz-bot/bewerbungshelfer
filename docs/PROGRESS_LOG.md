@@ -133,3 +133,24 @@ A factual, chronological log of everything built, measured, debugged, and locked
 ### Verification Snapshot (End of Week 3)
 - **`pytest -v`:** **56 / 56 passed** in 1.91s (including cryptographic `SHA256SUMS` lock verification and all 6 gold exemplars passing `linter.py`).
 - **`ruff check src data_pipeline eval tests`:** **All checks passed (0 errors).**
+
+---
+
+## 2026-12-05 — Week 4 (Phase 2): 3-Tab Streamlit Web App, Streaming, GitHub CI, Privacy/Contributing & HF Space Packaging
+
+### Built & Verified
+- **Real-Time Streaming Support (`client.py`, `writer.py`, `orchestrator.py`):**
+  - Added `LLMClient.complete_stream()` (OpenAI-compatible delta iterator with `reasoning_effort="none"` fallback), `stream_writer()` (wired to `StatefulPlanLetterParser` emitting live `("plan", chunk)` and `("letter", chunk)` events), `translate_letter_to_english()` (on-demand verification translation), and refactored `finalize_letter_with_gate()` so CLI and Streamlit share 100% identical gate/repair/PDF compilation logic.
+- **3-Tab Streamlit App (`app/streamlit_app.py`, `app/ui_helpers.py`):**
+  - **Sidebar:** Privacy-first Backend Selector (**Local Ollama** default with *"100% Local & Private"* badge vs **External BYOK API** with mandatory privacy notice & in-memory-only key vs **0-LLM Tools Only**), LanguageTool 3-mode toggle (`off` default), CV upload (`PDF`/`YAML`/`JSON`) with instant **ATS PDF Parse Preview** + plain-text CV paste fallback + demo starter persona loader + editable cached `CandidateProfile` JSON, and **Modified Bavarian Grade Calculator** widget (explicit required `N_min` + presets).
+  - **Tab 1 (Job Fit & Triage):** Instant 0-LLM language/`Du`-`Sie`/photo/hard-blocker pre-scan + Call 1 Fit Report + interactive Requirement→Evidence checkpoint checkboxes.
+  - **Tab 2 (Anschreiben Studio):** Live streamed `<letter>` + collapsible `<plan>`, XSS-safe red partial-grounding highlight view with mandatory scope disclaimer, **1-Page DIN 5008 PDF** download, **0-LLM Edit & Instant Re-Compile (<100 ms)**, ATS plain-text copy box, On-Demand English Verification Translation button, and tailored Pre-Send Checklist.
+  - **Tab 3 (Bewerbungs-Check):** 0-LLM instant German/English norms, cliché, Duden salutation, `120/240` outdated-law, and leak auditor (works 100% offline and on free CPU HF Space).
+- **CI, Governance & Deployment:**
+  - `.github/workflows/ci.yml`: Job 1 (`ruff` + `pytest` incl. bundled-font Typst, frozen eval lock, and headless `AppTest`); Job 2 (`erikvl87/languagetool` Docker smoke check on German gold exemplars).
+  - `.github/ISSUE_TEMPLATE/{beta-feedback,kb-correction}.yml`, `PRIVACY.md`, `CONTRIBUTING.md`, `requirements-hf.txt`, `docs/HF_SPACE_DEPLOY.md`.
+- **Bug Caught by Headless `AppTest` (`tests/test_week4_ui_and_stream.py`):** Caught symbol mismatch (`COUNTRY_PRESETS` vs `GRADE_PRESETS`) on Streamlit boot and fixed immediately.
+
+### Verification Snapshot (End of Week 4)
+- **`pytest -v`:** **61 / 61 passed** in 1.80s (including headless Streamlit `AppTest` boot verification, streaming channel tests, and XSS-safe grounding highlight tests).
+- **`ruff check src data_pipeline eval tests app`:** **All checks passed (0 errors).**

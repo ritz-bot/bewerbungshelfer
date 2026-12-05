@@ -88,40 +88,29 @@ def _evaluate_letter(
     return combined, grounding, lt_res, pdf_res
 
 
-def generate_application(
+def finalize_letter_with_gate(
     *,
-    jd_text: str,
+    fit_report: FitReport,
+    plan_text: str,
+    raw_letter_body: str,
     profile: CandidateProfile,
     llm_client: LLMClient,
-    kb_router: KnowledgeRouter | None = None,
-    user_notes: str = "",
+    routed_kb_ids: list[str],
     lt_mode: LTMode = "off",
     today: date | None = None,
     out_dir: Path | None = None,
+    started_at: float | None = None,
 ) -> ApplicationPackage:
-    """Run Call 1 (triage) -> Call 2 (plan+write) -> Gate -> optional Call 3 (repair)."""
-    t0 = time.perf_counter()
-    router = kb_router or KnowledgeRouter()
-
-    # Call 1: JD Parse + Hard-Blocker Triage + Requirement->Evidence Map
-    fit_report, _ = run_triage(jd_text, profile, llm_client)
+    """Run deterministic micro-typography, Gate, optional 1-pass Call 3 repair, and PDF compile."""
+    t0 = started_at if started_at is not None else time.perf_counter()
     target_lang, target_tone = resolve_target_language_and_tone(fit_report)
 
-    # Call 2: KB-routed Plan + Letter Body
-    plan_letter, _, routed_ids = run_writer(
-        fit_report,
-        profile,
-        llm_client,
-        kb_router=router,
-        user_notes=user_notes,
-    )
     letter_body = normalize_german_body_typography(
-        plan_letter.letter_body, language=target_lang, tone=target_tone
+        raw_letter_body, language=target_lang, tone=target_tone
     )
     llm_calls = 2
     repair_triggered = False
 
-    # Deterministic Gate (Linter + Partial Entity Grounding + 1-Page Typst PDF + optional LT)
     gate_res, grounding, lt_res, pdf_res = _evaluate_letter(
         letter_body=letter_body,
         profile=profile,
@@ -132,7 +121,6 @@ def generate_application(
         today=today,
     )
 
-    # Conditional Call 3: 1 surgical repair pass ONLY if deterministic gate failed
     if not gate_res.passed:
         repair_triggered = True
         llm_calls = 3
@@ -166,14 +154,55 @@ def generate_application(
 
     return ApplicationPackage(
         fit_report=fit_report,
-        plan_text=plan_letter.plan_text,
+        plan_text=plan_text,
         letter_body=letter_body,
         compiled_pdf=pdf_res,
         gate_result=gate_res,
         grounding_report=grounding,
         lt_report=lt_res,
-        routed_kb_ids=routed_ids,
+        routed_kb_ids=routed_kb_ids,
         repair_triggered=repair_triggered,
         llm_calls_made=llm_calls,
         total_latency_s=round(time.perf_counter() - t0, 2),
+    )
+
+
+def generate_application(
+    *,
+    jd_text: str,
+    profile: CandidateProfile,
+    llm_client: LLMClient,
+    kb_router: KnowledgeRouter | None = None,
+    user_notes: str = "",
+    lt_mode: LTMode = "off",
+    today: date | None = None,
+    out_dir: Path | None = None,
+) -> ApplicationPackage:
+    """Run Call 1 (triage) -> Call 2 (plan+write) -> Gate -> optional Call 3 (repair)."""
+    t0 = time.perf_counter()
+    router = kb_router or KnowledgeRouter()
+
+    # Call 1: JD Parse + Hard-Blocker Triage + Requirement->Evidence Map
+    fit_report, _ = run_triage(jd_text, profile, llm_client)
+
+    # Call 2: KB-routed Plan + Letter Body
+    plan_letter, _, routed_ids = run_writer(
+        fit_report,
+        profile,
+        llm_client,
+        kb_router=router,
+        user_notes=user_notes,
+    )
+
+    return finalize_letter_with_gate(
+        fit_report=fit_report,
+        plan_text=plan_letter.plan_text,
+        raw_letter_body=plan_letter.letter_body,
+        profile=profile,
+        llm_client=llm_client,
+        routed_kb_ids=routed_ids,
+        lt_mode=lt_mode,
+        today=today,
+        out_dir=out_dir,
+        started_at=t0,
     )

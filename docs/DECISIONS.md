@@ -11,7 +11,7 @@
 | ID | Topic | Final Decision | Rejected Alternatives |
 |---|---|---|---|
 | [ADR-001](#adr-001-hybrid-pipeline--gated-4b-distillation) | Modeling Paradigm | Hybrid: deterministic pipeline + metadata KB first, then **gated 4B QLoRA SFT + ORPO distillation** | Prompt-only forever; Fine-tune-only; Domain-Adaptive Pretraining (DAPT) |
-| [ADR-002](#adr-002-base-model-selection-apache-20-shortlist--week-0-bake-off) | Base Models | Apache-2.0 shortlist (`Qwen3.5-9B/4B`, `Ministral-3-8B`, `Gemma-4-E4B`) chosen by 30-prompt bake-off + Kaggle GGUF smoke test | Llama / Gemma-3 custom licenses; `Teuken-7B v0.6` (CC-BY-NC); trusting benchmarks blindly |
+| [ADR-002](#adr-002-base-model-selection-apache-20-shortlist--week-0-bake-off) | Base Models | **Locked via Week-0 Bake-Off:** `qwen3.5:9b` (Main 16 GB), `qwen3.5:4b` (8 GB Distillation Target, 4.55 GB), `gemma4:e4b` (kept as 16 GB runner-up / local cross-family fact judge, 100% JSON); `ministral-3:8b` **eliminated & deleted** | Llama / Gemma-3 custom licenses; `Teuken-7B v0.6` (CC-BY-NC); `ministral-3:8b` (36.7% JSON, 87% clichés) |
 | [ADR-003](#adr-003-23-focused-llm-calls-vs-1-shot-or-78-chained-calls) | Pipeline Topology | Cached user-verified Call 0 → Call 1 small JSON triage → Call 2 streamed `<plan>/<letter>` → deterministic gate → conditional Call 3 repair | Single-shot prompt; 7–8 sequential LLM calls; single giant fused JSON call |
 | [ADR-004](#adr-004-deterministic-metadata-routed-kb--bm25-vs-vector-rag) | Knowledge Retrieval | ~35 YAML-tagged Markdown docs routed deterministically + `rank-bm25` | Chroma/FAISS + `bge-m3` (2.2 GB); LangChain / LlamaIndex RAG frameworks |
 | [ADR-005](#adr-005-triage-first-workflow--v01-scope-discipline) | Product Workflow & Scoping | Triage-first workflow; v0.1 = 3 tabs + 2 zero-LLM sidebar widgets; full CV LLM tab in dedicated Week-6 `v0.2.0` | Anschreiben-only tool; building all 4+ tabs + FastAPI + voice in v0.1 |
@@ -24,6 +24,7 @@
 | [ADR-012](#adr-012-zero-dep-python-linter--pluggable-languagetool) | Grammar & Norm Checking | Always-on zero-dep Python German linter; LanguageTool pluggable (`off` default / Docker in CI & eval / opt-in API) | Mandatory self-hosted LanguageTool Docker JVM container for every local user |
 | [ADR-013](#adr-013-local-first-ollama--cpu-byok-hf-space) | Hosting, Privacy & Cost | Local Ollama default (100% private, €0/mo) + Free HF Space (0-LLM CPU tools + BYOK with explicit privacy notice) | Running 8B GGUF on free 2-vCPU HF Space; embedding personal paid API key publicly; renting paid GPU servers |
 | [ADR-014](#adr-014-python-stack-uv-openai-compatible-client-streamlit-deferred-extras) | Tech Stack & Schedule | `uv`, Pydantic v2, single OpenAI-compatible client, Streamlit, Kaggle `T4 x2`, honest 12-week (~137 h) solo cadence; FastAPI & voice post-v1.0 | Global pip/Poetry; provider-locked SDKs; optimistic 10-week overloaded schedule |
+| [ADR-015](#adr-015-ollama-v1-thinking-control--kaggle-single-t4-pinning) | Runtime & Training Quirks | Use OpenAI-standard `reasoning_effort="none"` on `/v1/chat/completions` (never native `think: false`) and pin `CUDA_VISIBLE_DEVICES="0"` on Kaggle `T4 x2` | Passing `extra_body={"think": False}` to `/v1/` (silently ignored → `0w` outputs); letting `SFTTrainer` wrap 4-bit Unsloth in `DataParallel` |
 
 ---
 
@@ -51,7 +52,12 @@
   2. **`openGPT-X/Teuken-7B-instruct-v0.6`:** German-focused, but `v0.6` is licensed under **CC-BY-NC-4.0 (Non-Commercial)** (only older `v0.4-commercial` is Apache-2.0) — license contamination risk.
   3. **`EuroLLM-9B-Instruct`:** Apache-2.0 with strong EU language fluency, but weaker structured JSON and strict instruction adherence.
   4. **Apache-2.0 Modern Shortlist (`Qwen/Qwen3.5-9B`, `mistralai/Ministral-3-8B-Instruct-2512`, `Qwen/Qwen3.5-4B`, `google/gemma-4-E4B-it`) selected via an empirical Week-0 bake-off.**
-- **Decision:** **Option 4** (keeping `EuroLLM-9B` as eval baseline only and skipping `Teuken-7B v0.6`).
+- **Decision:** **Option 4 — Empirical Week-0 Bake-Off Completed (120 generations on Apple M2 Pro 16 GB; full table in [`eval/bakeoff/results.md`](../eval/bakeoff/results.md)):**
+  - **Main Model (16 GB / v0.1):** **`qwen3.5:9b`** — 0/30 clichés, 0/30 `MfG,` comma errors, 30/30 exact 250–450w length, 7.53 GB peak RAM, 17.0 tok/s.
+  - **8 GB Laptop Distillation Target (`v1.0`):** **`qwen3.5:4b`** — **only model under 5 GB (`4.55 GB` peak RAM)**, 29.0 tok/s, 0/30 `MfG,` errors, 3/30 clichés, same Qwen3.5 family/chat template as Main.
+  - **Secondary / Local Cross-Family Fact Judge:** **`gemma4:e4b`** — hit **100.0% (30/30) Call-1 JSON** and **32.0 tok/s** with cleanest factual grounding, but confirmed our PLE RAM warning at **8.92 GB** (too heavy for 8 GB laptops) plus 37% clichés / 70% `MfG,` comma bug. Kept locally as a zero-cost cross-family fact-grounding judge candidate.
+  - **Eliminated & Deleted:** **`ministral-3:8b`** — 36.7% JSON, 87% clichés, 100% `MfG,` comma bug, leaked markdown/placeholders; deleted via `ollama rm`.
+  - **Skipped:** `openGPT-X/Teuken-7B-instruct-v0.6` (CC-BY-NC-4.0 non-commercial license).
 - **Why:**
   - All 4 shortlisted models are **Apache-2.0** and officially available in the Ollama library (`qwen3.5`, `ministral-3`, `gemma4`).
   - **Architecture caution caught upfront:** Both `Qwen3.5` (3:1 Gated DeltaNet + early-fusion vision) and `Ministral-3` (Pixtral ViT) are natively multimodal, and `Gemma-4-E4B` has ~4.5B effective active params but **~8B total params** via Per-Layer Embeddings (higher RAM footprint than a true 4B dense model).
@@ -241,3 +247,17 @@
   - Streamlit ships a polished 3–4 tab UI in ~5 hours instead of 30 hours.
   - Capping every week at ≤12 h (with dedicated Eval Freeze Week 3 and dedicated `v0.2.0` Week 6) prevents solo burnout while still shipping public `v0.1.0` at Week 5 and full distilled `v1.0.0` at Week 12.
 - **Trade-offs / Revisit:** Streamlit isn't suited for high-concurrency multi-tenant SaaS — if community adoption warrants a programmatic API or custom frontend after `v1.0.0`, `src/bewerbung/` is cleanly decoupled from `app/streamlit_app.py` so `app/api.py` (FastAPI) wraps it in <1 day.
+
+---
+
+### ADR-015: Ollama `/v1/` Thinking Control & Kaggle Single-T4 Pinning
+
+- **Context:** Two subtle runtime incompatibilities surfaced during Week-0 execution on modern reasoning-capable models (`Qwen3.5`, `Gemma 4`) and Kaggle's dual-GPU environment (`T4 x2`).
+- **Observed Failures & Options Considered:**
+  1. **Ollama `/v1/chat/completions` Thinking Toggle:** Passing Ollama's native `extra_body={"think": False}` to the OpenAI-compatible `/v1/` endpoint was silently dropped by Ollama's compatibility layer, causing `qwen3.5:9b` to spend all `max_tokens` inside hidden reasoning and emit `0w` blank content + `JSON=FAIL`.
+     - *Option A:* Switch to Ollama's proprietary `/api/chat` SDK (breaks OpenAI-compatible portability across OpenRouter/vLLM/Azure).
+     - *Option B:* Pass OpenAI's standard **`reasoning_effort="none"`** (mapped by Ollama `/v1/` to thinking-off for Qwen3.5 & Gemma 4), with automatic fallback stripping `reasoning_effort` on `BadRequestError` for non-reasoning backends.
+  2. **Kaggle `T4 x2` Multi-GPU Unsloth Behavior:** Unsloth 4-bit QLoRA is single-GPU; leaving both T4 GPUs visible causes Hugging Face `SFTTrainer` to wrap 4-bit `bitsandbytes` weights in PyTorch `DataParallel`, triggering a fatal crash.
+- **Decision:** **Option B** (`reasoning_effort="none"` in `src/bewerbung/llm/client.py`) + explicit `os.environ["CUDA_VISIBLE_DEVICES"] = "0"` at the top of all Kaggle Unsloth notebooks (`training/notebooks/smoke_test_kaggle.ipynb`).
+- **Why:** Preserves 100% OpenAI-API portability while immediately fixing `0w` empty generations (`JSON=OK`, ~277–330 words) and guaranteeing crash-free free-tier Kaggle `T4 x2` runs.
+- **Trade-offs / Revisit:** Uses 1 of 2 T4 cards per Unsloth job (sufficient since 4B QLoRA takes only ~1–1.8 h on a single 16 GB T4). If we ever fine-tune >14B models, switch to multi-GPU `accelerate` / FSDP or rent a single 24–80 GB GPU.

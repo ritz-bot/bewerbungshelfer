@@ -1,0 +1,38 @@
+[
+  {
+    "model": "qwen3.5:9b",
+    "prompts_run": 30,
+    "json_first_try_rate": 73.3,
+    "avg_tps": 17.0,
+    "peak_ram_gb": 7.53,
+    "avg_word_count": 327.3,
+    "avg_lt_errors_per_100w": null
+  },
+  {
+    "model": "qwen3.5:4b",
+    "prompts_run": 30,
+    "json_first_try_rate": 73.3,
+    "avg_tps": 28.98,
+    "peak_ram_gb": 4.55,
+    "avg_word_count": 300.9,
+    "avg_lt_errors_per_100w": null
+  },
+  {
+    "model": "gemma4:e4b",
+    "prompts_run": 30,
+    "json_first_try_rate": 100.0,
+    "avg_tps": 31.97,
+    "peak_ram_gb": 8.92,
+    "avg_word_count": 272.6,
+    "avg_lt_errors_per_100w": null
+  },
+  {
+    "model": "ministral-3:8b",
+    "prompts_run": 30,
+    "json_first_try_rate": 36.7,
+    "avg_tps": 17.17,
+    "peak_ram_gb": 5.26,
+    "avg_word_count": 325.7,
+    "avg_lt_errors_per_100w": null
+  }
+]

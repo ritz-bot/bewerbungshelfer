@@ -2,28 +2,79 @@
 
 Open-source, local-first German tech job-application assistant for international students and non-EU graduates applying to **Werkstudent**, **Praktikum**, **HiWi / Abschlussarbeit**, and entry-level tech roles (AI/ML, Software Engineering, Data Science) in Germany.
 
-> **Status:** Week 0 (Setup, live job-API collectors & 30-prompt model bake-off). See [PLAN.md](./PLAN.md), [ROADMAP.md](./ROADMAP.md), and [docs/DECISIONS.md](./docs/DECISIONS.md) (Architecture Decision Records).
+> **Current Status:** **Weeks 0–2 (Phase 1a + 1b) Complete** — `51/51 pytest` passing, `0 ruff` errors, working end-to-end CLI generating visually verified 1-page DIN 5008 Form B PDFs (DE & EN) on local Ollama `qwen3.5:9b` (2 calls, `Gate: PASS`). Next up: **Week 3** (held-out copyright-clean evaluation set + `docs/ARCHITECTURE.md`).
 
-## Quickstart (Development)
+---
+
+## Documentation Hub
+
+| Document | Contents |
+|---|---|
+| [`PLAN.md`](./PLAN.md) | Master technical specification, German norms, dataset/training strategy, evaluation gates, and `VERIFY-1..12` audit log |
+| [`ROADMAP.md`](./ROADMAP.md) | Session-by-session 12-week (~137 h) solo execution guide with exit gates & fallbacks |
+| [`docs/DECISIONS.md`](./docs/DECISIONS.md) | **15 Architecture Decision Records (ADRs)** documenting *why* each design/model/legal choice beat alternatives |
+| [`docs/PROGRESS_LOG.md`](./docs/PROGRESS_LOG.md) | Chronological engineering log of live bugs caught, fixes, and measurements |
+| [`eval/bakeoff/results.md`](./eval/bakeoff/results.md) | 120-generation Week-0 local model bake-off results on Apple M2 Pro (16 GB) |
+| [`CHANGELOG.md`](./CHANGELOG.md) | Versioned project changelog |
+
+---
+
+## Week-0 Model Bake-Off Summary (Apple M2 Pro, 16 GB)
+
+30 prompts per model (5 Bundesagentur DE + 5 Arbeitnow EN/DACH JDs × 3 international student personas):
+
+| Model | Call-1 JSON 1st-Try | Avg tok/s | Peak Mem (GB) | 250–450w Fit | Cliché Hits | `MfG,` Comma Bug | Decision |
+|---|---:|---:|---:|---:|---:|---:|---|
+| **`qwen3.5:9b`** | 73.3% | 17.0 | 7.53 | **30/30 (100%)** | **0/30 (0%)** | **0/30 (0%)** | **Main Model (16 GB / v0.1)** |
+| **`qwen3.5:4b`** | 73.3% | 29.0 | **4.55** | 28/30 (93%) | 3/30 (10%) | **0/30 (0%)** | **8 GB Distillation Target (`v1.0`)** |
+| **`gemma4:e4b`** | **100.0%** | **32.0** | 8.92 | 26/30 (87%) | 11/30 (37%) | 21/30 (70%) | **16 GB Runner-Up / Local Fact Judge** |
+| `ministral-3:8b` | 36.7% | 17.2 | 5.26 | 28/30 (93%) | 26/30 (87%) | 30/30 (100%) | **Eliminated** |
+
+---
+
+## Quickstart (CLI & Development)
 
 ```bash
 uv sync --dev
-uv run pytest
+.venv/bin/pytest -v
+.venv/bin/ruff check src data_pipeline eval tests
+
+# Generate a 1-page DIN 5008 Form B PDF locally via Ollama (default: qwen3.5:9b)
+.venv/bin/bewerbungshelfer generate \
+  --jd path/to/job.txt \
+  --cv path/to/cv.pdf \
+  --out outputs/demo \
+  --model qwen3.5:9b
+
+# Zero-LLM utilities (no Ollama needed)
+.venv/bin/bewerbungshelfer check --letter path/to/anschreiben.txt
+.venv/bin/bewerbungshelfer parse-cv --cv path/to/cv.pdf --ats-only
+.venv/bin/bewerbungshelfer grade --score 8.1 --max 10 --min 5
 ```
 
-## Week-0 Model Bake-Off
+### Run the Week-0 Kaggle `T4 x2` Smoke Test
+Upload [`training/notebooks/smoke_test_kaggle.ipynb`](./training/notebooks/smoke_test_kaggle.ipynb) to Kaggle (**Accelerator:** `GPU T4 x2`, **Internet:** `On`) and click **Run All** to verify `unsloth/Qwen3.5-4B` QLoRA → merge → `Q4_K_M` GGUF export end-to-end.
 
-```bash
-# 1. Pull sample German/English tech job postings (stored locally in gitignored data/raw/)
-uv run python -m data_pipeline.ba_collector --limit 25 --out data/raw/week0_sample/ba.jsonl
-uv run python -m data_pipeline.arbeitnow_collector --limit 25 --out data/raw/week0_sample/arbeitnow.jsonl
+---
 
-# 2. Run 30-prompt bake-off across Ollama models
-uv run python -m eval.bakeoff.run_bakeoff --models qwen3.5:9b qwen3.5:4b gemma4:e4b ministral-3:8b
-```
+## Implemented Modules (Through Week 2)
+
+- `config/rules.yaml` — Externalized § 16b (`140/280`) & § 20 (`18 mo`) AufenthG rules, DIN 5008 bounds, banned clichés, outdated-law patterns.
+- `knowledge/` (`CC-BY-4.0`) — 12 YAML-tagged German norm docs + 4 independent linter-verified gold exemplar bodies.
+- `src/bewerbung/parsing/` — Canonical Pydantic v2 schemas (`schemas.py`) + `pymupdf` CV extraction, ATS check & SHA-256 cached Call-0 parser (`cv_parser.py`).
+- `src/bewerbung/llm/` — OpenAI-compatible client (`client.py`, loopback proxy-safe, `reasoning_effort="none"`, JSON retry) + stateful `<plan>/<letter>` stream parser (`structured.py`).
+- `src/bewerbung/kb/router.py` — Deterministic YAML metadata router + `rank-bm25` lexical search.
+- `src/bewerbung/prompts/*.jinja` — 5 draft canonical task prompts (`profile_extract`, `triage`, `writer`, `repair`, `critique`).
+- `src/bewerbung/utils/` — `salutation.py` (Duden/DIN 5008 `Prof.`/`Dr.` & gender-safe rules), `grade_conversion.py` (Modified Bavarian Formula with explicit `N_min`).
+- `src/bewerbung/checks/` — `linter.py` (leak guard, clichés, register, outdated law, typography normalizer), `blockers.py` (language, `Du`/`Sie`, photo ban, hard blockers), `entity_grounding.py` (partial local skill/metric/CEFR grounding), `languagetool.py` (3-mode adapter).
+- `src/bewerbung/render/` — Offline DIN 5008 Form B Typst template (`templates/anschreiben.typ`), bundled OFL Inter fonts (`fonts/`), and 1-page PDF compiler (`compiler.py`).
+- `src/bewerbung/pipeline/` & `src/bewerbung/cli.py` — Full 2–3 call orchestrator (`triage`, `writer`, `repair`, `orchestrator`) + working `bewerbungshelfer` CLI.
+- `data_pipeline/` — `ba_collector.py`, `arbeitnow_collector.py`, `tdm_compliance.py`, `purge_raw_jds.py`, `defect_injector.py`.
+
+---
 
 ## Attribution & Licenses
 
 - **Code:** Apache-2.0 (`LICENSE`)
-- **Knowledge Base & Synthetic Datasets (upcoming):** CC-BY-4.0
-- Job posting metadata/testing utilizes the public [Arbeitnow.com](https://www.arbeitnow.com/) Job Board API and the Bundesagentur für Arbeit Jobsuche API. Raw third-party job descriptions are never committed or redistributed.
+- **Knowledge Base & Exemplars (`knowledge/`):** CC-BY-4.0 (`knowledge/LICENSE`)
+- Job posting metadata/testing uses the public [Arbeitnow.com](https://www.arbeitnow.com/) Job Board API and the Bundesagentur für Arbeit Jobsuche API with § 44b UrhG `robots.txt`/TDM opt-out checks. Raw third-party job descriptions are never committed or redistributed and are purged after extraction.

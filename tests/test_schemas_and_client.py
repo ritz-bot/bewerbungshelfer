@@ -66,7 +66,7 @@ def test_complete_json_first_try_and_retry() -> None:
     assert parsed.company == "DFKI"
     assert parsed.role_type == "hiwi"
     assert resp.completion_tokens == 50
-    assert fake.calls[0]["extra_body"] == {"think": False}
+    assert fake.calls[0]["reasoning_effort"] == "none"
 
     # Retry recovery path
     fake_retry = _FakeOpenAI(["not valid json", valid_json])

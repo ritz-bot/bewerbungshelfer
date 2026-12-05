@@ -1,0 +1,482 @@
+[
+  {
+    "blind_id": "B001",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B002",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B003",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B004",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B005",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B006",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B007",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B008",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B009",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B010",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B011",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B012",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B013",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B014",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B015",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B016",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B017",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B018",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B019",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B020",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B021",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B022",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B023",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B024",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B025",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B026",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B027",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B028",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B029",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B030",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B031",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B032",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B033",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B034",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B035",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B036",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B037",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B038",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B039",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B040",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B041",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B042",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B043",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B044",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B045",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B046",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B047",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B048",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B049",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B050",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B051",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B052",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B053",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B054",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B055",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B056",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B057",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B058",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B059",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B060",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B061",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B062",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B063",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B064",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B065",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B066",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B067",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B068",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B069",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B070",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B071",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B072",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B073",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B074",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B075",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B076",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B077",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B078",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B079",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B080",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B081",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B082",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B083",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B084",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B085",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B086",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B087",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B088",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B089",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B090",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B091",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B092",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B093",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B094",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B095",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B096",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B097",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B098",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B099",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B100",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B101",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B102",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B103",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B104",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B105",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B106",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B107",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B108",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B109",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B110",
+    "model": "gemma4:e4b"
+  },
+  {
+    "blind_id": "B111",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B112",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B113",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B114",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B115",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B116",
+    "model": "qwen3.5:4b"
+  },
+  {
+    "blind_id": "B117",
+    "model": "ministral-3:8b"
+  },
+  {
+    "blind_id": "B118",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B119",
+    "model": "qwen3.5:9b"
+  },
+  {
+    "blind_id": "B120",
+    "model": "gemma4:e4b"
+  }
+]

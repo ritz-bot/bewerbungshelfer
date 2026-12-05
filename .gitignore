@@ -35,4 +35,5 @@ wandb/
 # Generated scratch artifacts
 tmp/
 *.tmp.pdf
+training/notebooks/notebook*.ipynb
 .DS_Store

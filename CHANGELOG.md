@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to **Bewerbungshelfer** are documented in this file.
+
+## [Unreleased] — Active Development
+
+### Week 2 (Phase 1b — Full 2–3 Call Pipeline, DIN 5008 Typst PDF & CLI)
+- Bundled official OFL Inter variable fonts (`src/bewerbung/render/fonts/`) and built offline DIN 5008 Form B Typst compiler (`anschreiben.typ`, `compiler.py`) with JSON `sys_inputs` and strict `pymupdf` `page_count == 1` check.
+- Implemented CV PDF extraction + ATS reading-order sanity checker + SHA-256 cached Call-0 parser (`src/bewerbung/parsing/cv_parser.py`).
+- Implemented stateful `<plan>/<letter>` streaming parser (`src/bewerbung/llm/structured.py`), local partial fact grounder with DE/EN gap-framing awareness (`src/bewerbung/checks/entity_grounding.py`), and 3-mode LanguageTool adapter (`src/bewerbung/checks/languagetool.py`).
+- Implemented full 2–3 call orchestrator (`src/bewerbung/pipeline/{triage,writer,repair,orchestrator}.py`) and working CLI (`bewerbungshelfer generate | check | parse-cv | grade`).
+- Live-verified end-to-end local `qwen3.5:9b` PDF generation (`Gate: PASS`, 2 calls, 1 page, 66.1 s, 0 hallucinations) and fixed 6 real-world bugs caught during live testing (loopback `HTTP_PROXY` bypass, Typst `#parbreak()`, exemplar-persona decoupling & 9B exemplar-leak guard, Call-1 non-blocker filtering, deterministic opener/percent normalization, and German gap-framing coverage).
+- Expanded test suite to **51 / 51 `pytest` passing**, **0 `ruff` errors** (including real-PDF hyperlink extraction via `page.get_links()`, Call-0 `max_tokens=3000`, English `"Human Resources"` address block, word-boundary PDF filenames, and `LANGUAGE_LEAK_DE_IN_EN` guard caught during a live English internship stress-test).
+
+### Week 1 (Phase 1a — Deterministic Core, Knowledge Base & Exemplars)
+- Added externalized `config/rules.yaml` with verified § 16b (`140/280`, `20 h/week`, outdated `120/240` detector) and § 20 (`18 months`) AufenthG rules, DIN 5008 bounds, and DE/EN cliché patterns.
+- Authored 12 core YAML-tagged Markdown KB documents (`knowledge/`) + CC-BY-4.0 license notice (`knowledge/LICENSE`) and 4 gold exemplar bodies (`knowledge/exemplars/`).
+- Implemented deterministic metadata KB router + `rank-bm25` lexical search (`src/bewerbung/kb/router.py`).
+- Wrote 5 draft canonical Jinja prompts (`src/bewerbung/prompts/`: `profile_extract`, `triage`, `writer`, `repair`, `critique`).
+- Implemented deterministic German formal modules: `salutation.py` (Duden/DIN 5008 `Prof.`/`Dr.` & neutral gender rules), `grade_conversion.py` (Modified Bavarian Formula with explicit `N_min`), `linter.py` (leak guard, clichés, register, outdated law), `blockers.py` (DE/EN, `Du`/`Sie`, photo ban, hard blockers), and `data_pipeline/defect_injector.py`.
+- Added 6 unit-test suites (`41/41 pytest` passing, `0 ruff` errors).
+
+### Week 0 (Setup, Live API Collectors & Model Bake-Off)
+- Initialized `uv` project (`pyproject.toml`, `.gitignore`, Apache-2.0 `LICENSE`), canonical Pydantic v2 schemas (`src/bewerbung/parsing/schemas.py`), and OpenAI-compatible client (`src/bewerbung/llm/client.py`) with `reasoning_effort="none"` thinking control.
+- Built and live-verified Bundesagentur für Arbeit 2-step API collector (`ba_collector.py`) and Arbeitnow collector (`arbeitnow_collector.py`) with § 44b UrhG `robots.txt` / `TDM-Reservation` opt-out checking (`tdm_compliance.py`) and `purge_raw_jds.py`.
+- Completed 120-generation 4-model local bake-off on Apple M2 Pro 16 GB (`eval/bakeoff/results.md`): selected `qwen3.5:9b` (Main) and `qwen3.5:4b` (8 GB distillation target), retained `gemma4:e4b` as cross-family local judge candidate, eliminated `ministral-3:8b`.
+- Added Kaggle `T4 x2` 10-step Unsloth → GGUF smoke-test notebook (`training/notebooks/smoke_test_kaggle.ipynb`).
+- Finalized architecture & engineering documentation (`PLAN.md`, `ROADMAP.md`, `docs/DECISIONS.md`, `docs/PROGRESS_LOG.md`).

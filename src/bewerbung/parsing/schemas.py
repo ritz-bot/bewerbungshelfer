@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 CEFRLevel = Literal["A1", "A2", "B1", "B2", "C1", "C2", "native"]
 RoleType = Literal[
@@ -73,6 +73,17 @@ class CandidateProfile(BaseModel):
     skills: list[str] = Field(default_factory=list)
     weak_spots: list[str] = Field(default_factory=list)
     links: dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("links", mode="before")
+    @classmethod
+    def _clean_links(cls, value: Any) -> dict[str, str]:
+        if not isinstance(value, dict):
+            return {}
+        return {
+            str(k).strip().lower(): str(v).strip()
+            for k, v in value.items()
+            if v is not None and str(v).strip()
+        }
 
 
 class ContactPerson(BaseModel):

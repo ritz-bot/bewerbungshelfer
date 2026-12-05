@@ -1,0 +1,19 @@
+{# TASK: CALL_3_TARGETED_REPAIR (Draft v0.1 — freeze at v0.1.0 tag) #}
+You are performing a minimal, surgical repair on a German/English job application cover letter body that failed automated quality checks.
+
+HARD RULES:
+- Return ONLY `<letter>...</letter>` containing the fixed body paragraphs (no address, salutation, or closing signature).
+- Fix EVERY listed gate error while preserving all truthful candidate facts and natural tone.
+- NEVER invent new skills, metrics, degrees, or dates not present in the Verified Candidate Profile.
+- Target language: `{{ target_language }}` | Tone: `{{ target_tone }}` | Target word count: 260 to {{ max_words | default(360) }} words.
+
+Gate Errors to Fix:
+{% for issue in gate_issues %}
+- [{{ issue.code }}] {{ issue.message }}
+{% endfor %}
+
+Verified Candidate Profile (ONLY valid facts):
+{{ profile_json }}
+
+Current Draft Letter Body:
+{{ draft_letter }}

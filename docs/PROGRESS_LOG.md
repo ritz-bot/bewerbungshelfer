@@ -1,0 +1,111 @@
+# Engineering Progress Log (Lab Notebook)
+
+A factual, chronological log of everything built, measured, debugged, and locked across the Bewerbungshelfer project.
+
+---
+
+## 2026-12-04 — Week 0: Pre-Flight, Live API Verification & 120-Prompt Model Bake-Off
+
+### Environment & Toolchain Verified
+- **Local hardware:** Apple M2 Pro, **16 GB unified memory**, macOS 27.2.1.
+- **Installed tools:** `uv 0.9.13`, Python `3.11.11` (`.venv`), `ollama 0.40.19`, `git 2.48.1`, `docker`, `typst 0.15.2`, `pymupdf 2.2`, `pydantic 2.14.4`, `openai 3.63.0`, `pytest 9.2.0`, `ruff 0.17.6`.
+- **Name availability check:** `bewerbungshelfer` has zero conflicts on PyPI, Hugging Face, and Ollama Hub.
+- **Student infrastructure:** GitHub Student Developer Pack verified active through **Feb 25, 2028**.
+
+### Real-World Bugs Caught & Fixed Live
+1. **Bundesagentur für Arbeit (BA) `/pc/v6/jobs` Live JSON Schema:**
+   - Initial field names (`titel`, `arbeitgeber`, `arbeitsort.ort`) returned empty strings on live v6 responses.
+   - Live `curl` inspection revealed actual v6 keys: `ergebnisliste`, `stellenangebotsTitel`, `firma`, `stellenlokationen[0].adresse.ort`, and Base64-encoded `referenznummer` → `/pc/v4/jobdetails/{b64}` (`stellenbeschreibung`).
+   - Updated `data_pipeline/ba_collector.py` and `tests/test_collectors.py` to match the live v6 schema with v3/v4 fallbacks.
+2. **Arbeitnow Tech Filter Substring False Positives:**
+   - Naive substring matching allowed finance jobs (`Accounts Payable Manager`, `Fixed Assets Manager`) because `"ai"` matched inside `"paid"` / `"maintain"` in body text.
+   - Fixed `data_pipeline/arbeitnow_collector.py` to match strict word-boundary regexes (`\b...\b`) on `title + tags` only, and added regression tests.
+3. **Ollama `/v1/chat/completions` Thinking-Mode Bug (`0w` Blank Outputs!):**
+   - On `qwen3.5:9b`, passing Ollama's native `extra_body={"think": False}` to `/v1/chat/completions` was **silently ignored** by Ollama's OpenAI compatibility layer. The model consumed all 900 tokens inside hidden reasoning and returned empty `message.content` (`0w`, `JSON=FAIL`).
+   - **Root fix:** Switched `src/bewerbung/llm/client.py` to OpenAI's standard `reasoning_effort="none"` (with automatic `BadRequestError` retry dropping `reasoning_effort` for non-reasoning models). Immediately resolved `0w` → `JSON=OK | 277w`.
+4. **Bake-Off Input Stratification:**
+   - Fixed `eval/bakeoff/run_bakeoff.py` (`load_jds`) to load round-robin across `ba.jsonl` (DE) and `arbeitnow.jsonl` (EN/DACH) so all 10 JDs are balanced 5 DE + 5 EN/DACH instead of 10 from the first file.
+
+### Week-0 Model Bake-Off Results (4 Models × 30 Prompts = 120 Generations)
+*(Full report: [`eval/bakeoff/results.md`](../eval/bakeoff/results.md))*
+
+| Model | Call-1 JSON 1st-Try | Avg tok/s | Peak Mem (GB) | 250–450w Fit | Cliché Hits | `MfG,` Comma Bug | Decision |
+|---|---:|---:|---:|---:|---:|---:|---|
+| **`qwen3.5:9b`** | 73.3% | 17.0 | 7.53 | **30/30 (100%)** | **0/30 (0%)** | **0/30 (0%)** | **Selected: Main (16 GB)** |
+| **`qwen3.5:4b`** | 73.3% | 29.0 | **4.55** | 28/30 (93%) | 3/30 (10%) | **0/30 (0%)** | **Selected: 8 GB Distillation Target** |
+| **`gemma4:e4b`** | **100.0%** | **32.0** | 8.92 | 26/30 (87%) | 11/30 (37%) | 21/30 (70%) | **Kept: 16 GB Runner-Up / Local Cross-Family Fact Judge** |
+| `ministral-3:8b` | 36.7% | 17.2 | 5.26 | 28/30 (93%) | 26/30 (87%) | 30/30 (100%) | **Eliminated & Deleted (`ollama rm`)** |
+
+- **Empirical validations:**
+  - Confirmed Per-Layer Embeddings RAM warning: `gemma4:e4b` consumed **8.92 GB** (heavier than `qwen3.5:9b`), confirming `qwen3.5:4b` (**4.55 GB**) as the only true 8 GB laptop distillation target.
+  - Confirmed architecture rationale: `qwen3.5:9b` hallucinated a company email in the header and wrote German for an English JD when language wasn't forced — validating deterministic header generation & language routing.
+  - Confirmed `qwen3.5:4b` distillation ROI: invented unstated skills (*"Netzwerkbetreuung"*) and confused graduation vs start date — exact targets for Week-9 QLoRA SFT + ORPO.
+- **§44b UrhG cleanup:** Built `data_pipeline/purge_raw_jds.py` and purged `data/raw/week0_sample/` after bake-off completion.
+- **Kaggle `T4 x2` Smoke-Test PASSED (`unsloth/Qwen3.5-4B`):**
+  - Ran end-to-end on free Kaggle Tesla T4 (14.56 GB VRAM, `CUDA_VISIBLE_DEVICES="0"`):
+    - **QLoRA training:** 21.2M trainable params (0.47%), 10 steps completed in **47 s** (loss `2.786 → 0.262`, zero NaN/OOM; Unsloth auto-selected `float32` compute for `qwen3_5` on T4).
+    - **16-bit merge:** completed in **46 s**; Unsloth automatically freed 8.7 GB intermediate weights before quantization.
+    - **GGUF export:** prebuilt `llama.cpp` installed (zero compilation wait) and generated **`/kaggle/working/gguf_smoke_gguf/Qwen3.5-4B.Q4_K_M.gguf`** cleanly!
+  - **2 real Kaggle quirks captured for Week 9–10:** (a) Unsloth writes GGUF outputs into `<OUT_DIR>_gguf/` (fixed in `smoke_test_kaggle.ipynb`), and (b) Unsloth skips Ollama Modelfile generation for `Qwen3.5-4B`, so we added an explicit ChatML `<|im_start|>`/`<|im_end|>` `Modelfile` template directly to the export cell.
+
+---
+
+## 2026-12-04 — Week 1 (Phase 1a): Rules Config, Knowledge Base, Exemplars, Prompts & Deterministic Core
+
+### Built & Verified
+- **`config/rules.yaml`:** Externalized § 16b AufenthG (`140/280`, `20 h/week`, HiWi & Pflichtpraktikum exemptions, legacy `120/240` card note, outdated-law regex patterns), § 20 AufenthG (`18 months`), DIN 5008 word bounds (`250–450`), banned DE/EN clichés, Konjunktiv wall threshold, and placeholder/XML leak patterns.
+- **12 Core YAML-Tagged KB Docs (`knowledge/`):** DIN 5008 structure, Duden salutations & formal register, EN German-style norms, `Du` vs `Sie`, AGG photo policy, Werkstudent norms, Praktikum (`Pflicht` vs `freiwillig`), Anlagen checklist, § 16b & § 20 work rules, clichés/understatement, CEFR honesty & gap framing.
+- **4 Core Gold Exemplar Bodies (`knowledge/exemplars/`):** Werkstudent DE, Werkstudent EN, Pflichtpraktikum DE, HiWi DFKI `Prof.` DE — all verified against our own deterministic linter with **0 errors**.
+- **`src/bewerbung/kb/router.py`:** Deterministic YAML-frontmatter tag router + `rank-bm25` lexical search helper.
+- **5 Draft Canonical Jinja Prompts (`src/bewerbung/prompts/`):** `profile_extract.jinja`, `triage.jinja`, `writer.jinja` (strict `<plan>/<letter>` body-only), `repair.jinja`, `critique.jinja` *(to be refined through Week-4 beta and frozen at `v0.1.0`).*
+- **Deterministic Modules:**
+  - `src/bewerbung/utils/salutation.py` (Duden/DIN 5008 `Prof.` subsumes `Dr.`, never guesses gender, no comma after German closings).
+  - `src/bewerbung/utils/grade_conversion.py` (Modified Bavarian Formula with explicit required `N_min` + non-binding country presets + Anabin disclaimer).
+  - `src/bewerbung/checks/linter.py` (XML/meta/placeholder/markdown leak guard, outdated `120/240` detector from `rules.yaml`, DE/EN clichés, closing comma, `Prof. Dr.` salutation check, lowercase formal pronouns, register mixing, lowercase-after-salutation-comma, DIN `%` space, Konjunktiv wall, word bounds).
+  - `src/bewerbung/checks/blockers.py` (DE/EN language detection, `Du`/`Sie`, photo ban, C1/B2 German gap, Pflichtpraktikum-only, city/relocation mismatch, `<6 mo` remaining study).
+  - `data_pipeline/defect_injector.py` (11 programmatic ground-truth defect injectors).
+
+### Bug Caught by Unit Tests in Week 1
+- **German Capitalized Noun Regex Bug:** In `linter.py`, `_LOWERCASE_FORMAL_PRONOUN_RE` originally matched lowercase `ihrem team` instead of `ihrem Team` (German nouns are always capitalized). Fixed using inline case-insensitive noun groups `(?i:team|unternehmen|...)` while keeping the pronoun strictly lowercase — verified by 100% round-trip pass in `tests/test_defect_injector.py`.
+
+### Verification Snapshot (End of Week 1)
+- **`pytest -v`:** **41 / 41 passed** in 0.68s (incl. in-process `typst` 1-page German PDF + `pymupdf` verification, all 4 gold exemplars passing `linter.py`, and 100% defect-injector round-trip detection).
+- **`ruff check src data_pipeline eval tests`:** **All checks passed (0 errors).**
+
+---
+
+## 2026-12-05 — Week 2 (Phase 1b): Full 2–3 Call Pipeline, Bundled OFL Inter DIN 5008 PDF, Grounding & CLI
+
+### Built & Verified
+- **Bundled OFL Font Assets (`src/bewerbung/render/fonts/`):** Downloaded official `Inter-Variable.ttf`, `Inter-Italic-Variable.ttf`, and `OFL.txt` for deterministic offline cross-platform Typst rendering.
+- **CV Parser & ATS Sanity Check (`src/bewerbung/parsing/cv_parser.py`):** `pymupdf` text extraction, ATS reading-order/fragmentation/encoding warnings, and SHA-256 cached Call-0 `CandidateProfile` extraction (`~/.cache/bewerbungshelfer/`).
+- **Streaming Parser (`src/bewerbung/llm/structured.py`):** `StatefulPlanLetterParser` safely routing `<plan>` and `<letter>` chunks across arbitrary split XML tag boundaries + `parse_plan_and_letter` fallback.
+- **Local Partial Grounding & LanguageTool Adapters (`src/bewerbung/checks/`):**
+  - `entity_grounding.py`: 65+ tech taxonomy with honest gap-framing exemption (DE/EN), metric/percentage grounding, CEFR inflation check, and explicit scope disclaimer (`ADR-007`).
+  - `languagetool.py`: Pluggable 3-mode adapter (`off` default / local `docker` / explicit `public_api`) with German tech whitelist.
+- **DIN 5008 Form B Offline Compiler (`src/bewerbung/render/`):** `templates/anschreiben.typ` (receiving JSON via `sys_inputs` to eliminate markup injection) + `compiler.py` compiling in-process via `typst` + bundled Inter font + strict `pymupdf` `page_count == 1` verification.
+- **2–3 Call Pipeline (`src/bewerbung/pipeline/`):** `triage.py` (Call 1 + deterministic pre-scan overrides + requirement→evidence map), `writer.py` (Call 2 KB-routed `<plan>/<letter>`), `repair.py` (conditional Call 3, max 1 surgical pass), and `orchestrator.py`.
+- **Working CLI (`src/bewerbung/cli.py`):** `bewerbungshelfer generate`, `check`, `parse-cv`, and `grade`.
+
+### 6 Real-World Bugs Caught & Fixed During Live End-to-End Verification (`qwen3.5:9b`)
+1. **Loopback `HTTP_PROXY` 403 Bug (`src/bewerbung/llm/client.py`):** Python `httpx` routed `http://localhost:11434/v1` through environment `HTTP_PROXY` (returning 403 on proxy/university Wi-Fi setups where Go's `ollama` CLI skips loopback). Fixed by passing `httpx.Client(trust_env=False)` strictly when `LLMConfig.is_local_ollama` is `True`.
+2. **Typst Paragraph Collapse (`src/bewerbung/render/templates/anschreiben.typ`):** Visual PNG inspection of the first rendered PDF revealed `#for para in data.paragraphs [ #para ]` concatenated paragraphs inline without breaks. Fixed with explicit `#parbreak()` inside the loop — visually re-verified via `pymupdf` PNG render.
+3. **Exemplar-Persona Overlap & 9B Cross-Persona Copying (`knowledge/exemplars/`, `writer.py`):**
+   - Initially our 4 exemplars shared employers/projects with `starter_personas.yaml`; decoupling them to 4 completely independent fictional personas (`Universität Stuttgart / Nordstern Logistics`, `TU Hamburg / HarborGrid Energy`, `RWTH Aachen / RheinBlick Commerce`, `TU Dresden / Eingebettete Systeme`) immediately revealed that `qwen3.5:9b` still copied 3 domain words (`Softwaretechnik`, `Systembeobachtbarkeit`, `Terraform`) from an injected 300-word exemplar!
+   - **Root fix:** Defaulted `include_exemplars=False` during local 4B–9B inference (toggleable for Week-5 ablations & frontier teacher runs) and excluded deterministic-only KB docs (`anlagen-checklist`, `photo-policy-agg`, `formal-register-salutations`) from Call-2 prompts, eliminating exemplar contamination and trimming latency from ~89 s → **66.1 s**.
+4. **Bogus Call-1 `"No blocker found"` Warning (`triage.py`, `triage.jinja`):** `qwen3.5:9b` emitted a `GERMAN_LEVEL_GAP` entry explaining why A2 >= A2 was *not* a blocker. Tightened `triage.jinja` and added deterministic CEFR & non-blocker filtering in `_merge_blockers()`.
+5. **Deterministic Micro-Typography & Body-Only Word Bounds (`linter.py`, `orchestrator.py`, `config/rules.yaml`):** Added lossless `normalize_german_body_typography()` (lowercasing German non-noun openers like `Als` → `als` and normalizing `32%` → `32 %`) so Call 3 is never wasted on trivial punctuation, and separated `min_words_body: 220` / `max_words_body: 420` from full-letter `250–450`.
+6. **Honest German Gap-Framing False Positive (`entity_grounding.py`):** Expanded `_GAP_FRAMING_RE` to recognize `"fehlt mir ... Erfahrung mit <tool>"` / `"keine direkte Erfahrung"` so honest nice-to-have acknowledgments never trigger false hallucination failures.
+
+### Verification Snapshot (End of Week 2)
+- **`pytest -v`:** **50 / 50 passed** in 1.98s.
+- **`ruff check src data_pipeline eval tests`:** **All checks passed (0 errors).**
+- **Live End-to-End Local CLI Run (`qwen3.5:9b` on Apple M2 Pro 16 GB):**
+  - Command: `.venv/bin/bewerbungshelfer generate --jd tmp/sample_jd_kl.txt --cv eval/bakeoff/starter_personas.yaml --out outputs/week2_demo --model qwen3.5:9b`
+  - Result: **Exit `0`**, **`Gate: PASS`**, **245 body words (~265 full words)**, **`Pages: 1`**, **`Calls: 2 (repair=False)`**, **66.1 s**, **0 invented skills**, visually inspected crisp DIN 5008 Form B PDF with `Frau Prof. Dr. Anna Schmidt` / `Sehr geehrte Frau Professorin Schmidt,` / no closing comma / accurate `§ 16b AufenthG`.
+- **Real User PDF CV + English Internship Stress-Test (5 Additional Production Fixes):**
+  1. **Clickable PDF Hyperlink Extraction (`cv_parser.py`, `schemas.py`):** Added `page.get_links()` URI extraction so clickable `GitHub`/`LinkedIn` PDF links without visible URL text are captured into `CandidateProfile.links`, plus a Pydantic `@field_validator` dropping `null` link values and lowercasing keys.
+  2. **Call-0 Token Budget (`cv_parser.py`, `profile_extract.jinja`):** Raised `max_tokens` from `1800 → 3000` and required compact JSON so dense 3,700+ char 1-page CVs never truncate mid-string.
+  3. **English Cross-Language Leak Guard (`writer.jinja`, `linter.py`):** Made closing example language-conditional (preventing German closing sentence leaks in English letters) and added `LANGUAGE_LEAK_DE_IN_EN` error rule to `linter.py`.
+  4. **English DIN 5008 Address Block & Word-Boundary Filename Slug (`salutation.py`, `compiler.py`):** Switched fallback department to `"Human Resources"` for English postings and truncated filename slugs cleanly on `_` boundaries.
+  5. **Empirical Validation of `ADR-007` (Why Offline Judge + Fine-Tuning Matter):** Even with `Gate: PASS` (`51/51 pytest`, 0 `ruff`, 290w, 1 page, 69.4 s), manual audit of `qwen3.5:9b`'s English draft spotted subtle cross-project blending (merging two distinct CV projects into one sentence) and mentioning `20 h/week` on a full-time voluntary internship — confirming exact targets for Week-5 cross-family judging and Week-9 SFT/ORPO.

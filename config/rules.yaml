@@ -1,0 +1,74 @@
+# Externalized German legal limits, formal norms, and linter rules.
+# Keep time-sensitive values here (never hardcoded in Python) with sources & last_verified dates.
+
+version: "1.0"
+last_verified: "2026-12-04"
+
+legal_rules:
+  student_permit_16b:
+    statute: "§ 16b AufenthG"
+    full_days_per_year: 140
+    half_days_per_year: 280
+    half_day_max_hours: 4
+    lecture_period_max_hours_per_week: 20
+    exemptions:
+      - "Studentische / wissenschaftliche Hilfskraft (HiWi) at university"
+      - "Pflichtpraktikum (mandatory internship required by Prüfungsordnung)"
+    legacy_card_note: "Even if an older physical residence card prints 120/240, the statutory 140/280 limit applies automatically."
+    disclaimer: "Not legal advice — verify individual work conditions with your local Ausländerbehörde."
+    last_verified: "2026-12-04"
+    sources:
+      - "https://www.gesetze-im-internet.de/aufenthg_2004/__16b.html"
+      - "https://www.make-it-in-germany.com/en/study-vocational-training/studies-in-germany/work"
+    outdated_patterns:
+      - '\b120\s+(?:ganze[rn]?|volle[rn]?|full)\s*(?:arbeitstage|tage|working\s+days|days)\b'
+      - '\b240\s+(?:halbe[rn]?|half)\s*(?:arbeitstage|tage|working\s+days|days)\b'
+      - '\b120\s*/\s*240\b'
+
+  graduate_permit_20:
+    statute: "§ 20 AufenthG"
+    duration_months: 18
+    unrestricted_work_while_searching: true
+    disclaimer: "Not legal advice — verify transition requirements with your local Ausländerbehörde."
+    last_verified: "2026-12-04"
+    sources:
+      - "https://www.gesetze-im-internet.de/aufenthg_2004/__20.html"
+      - "https://www.make-it-in-germany.com/en/study-vocational-training/studies-in-germany/prospects-after"
+
+anschreiben_norms:
+  min_words: 250
+  max_words: 450
+  min_words_body: 220
+  max_words_body: 420
+  strict_page_count: 1
+
+  banned_cliches_de:
+    - pattern: '\bhiermit\s+bewerbe\s+ich\s+mich\b'
+      label: "Cliché opener: 'Hiermit bewerbe ich mich'"
+    - pattern: '\bmit\s+gro(?:ß|ss)em\s+interesse\s+habe\s+ich\b'
+      label: "Cliché opener: 'Mit großem Interesse habe ich...'"
+    - pattern: '\b(?:leidenschaftlich\w*|passioniert\w*)\b'
+      label: "Translated hype adjective: 'leidenschaftlich/passioniert'"
+    - pattern: '\bperfekte[rnms]?\s+(?:kandidat\w*|bewerber\w*|besetzung)\b'
+      label: "Overstated self-praise: 'perfekter Kandidat'"
+    - pattern: '\bteamf[äa]hig\w*[, ]+(?:und\s+)?belastbar\w*\b'
+      label: "Unsupported buzzword pair: 'teamfähig, belastbar'"
+    - pattern: '\bich\s+bin\s+begeistert,\s+mich\s+zu\s+bewerben\b'
+      label: "Translated English idiom: 'Ich bin begeistert, mich zu bewerben'"
+    - pattern: '\bich\s+freue\s+mich\s+darauf,\s+von\s+ihnen\s+zu\s+h[öo]ren\b'
+      label: "Translated English closer: prefer 'Über eine Einladung zu einem persönlichen Gespräch freue ich mich.'"
+
+  banned_cliches_en:
+    - pattern: '\bi\s+am\s+writing\s+to\s+(?:express\s+my\s+interest|apply\s+for)\b'
+      label: "Generic EN opener: start directly with role fit & concrete evidence"
+    - pattern: '\bpassionate\s+(?:about|developer|engineer|student)\b'
+      label: "Overused hype word: replace 'passionate' with concrete proof"
+    - pattern: '\bperfect\s+(?:fit|candidate)\b'
+      label: "Overstated self-praise: German recruiters prefer understatement + evidence"
+
+  konjunktiv_wall_threshold: 4
+  konjunktiv_pattern: '\b(?:w[üu]rde[ns]?|k[öo]nnte[ns]?|m[öo]chte[ns]?)\b'
+
+  placeholder_patterns:
+    - '\[(?:Your|Ihr|Company|Firma|Adresse|Date|Datum|Name)[^\]]*\]'
+    - '<(?:plan|letter|/plan|/letter|think|/think)>'

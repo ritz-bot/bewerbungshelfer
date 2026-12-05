@@ -260,6 +260,7 @@ def run_bakeoff(
 
             # 1. Call-1 JSON first-try test (retries=0)
             json_status = "FAIL"
+            json_err_short = ""
             try:
                 _, json_resp, first_ok = client.complete_json(
                     build_triage_messages(jd_text, persona),
@@ -272,8 +273,8 @@ def run_bakeoff(
                     json_status = "OK"
                 if json_resp.tokens_per_sec > 0:
                     tps_values.append(json_resp.tokens_per_sec)
-            except Exception:
-                pass
+            except Exception as exc:
+                json_err_short = f" ({str(exc).splitlines()[0][:60]})"
 
             # 2. Cover letter generation test
             letter_resp = client.complete(
@@ -295,7 +296,7 @@ def run_bakeoff(
 
             print(
                 f"  [{idx + 1:02d}/{len(pairs)}] {persona.profile_id} x {title[:32]!r} | "
-                f"JSON={json_status} | {letter_resp.tokens_per_sec:.1f} tok/s | "
+                f"JSON={json_status}{json_err_short} | {letter_resp.tokens_per_sec:.1f} tok/s | "
                 f"{wc}w | mem={peak_gb:.2f}GB",
                 flush=True,
             )

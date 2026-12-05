@@ -8,7 +8,9 @@ import re
 import time
 from dataclasses import dataclass
 from typing import Any, TypeVar
+from urllib.parse import urlparse
 
+import httpx
 from openai import BadRequestError, OpenAI
 from pydantic import BaseModel, ValidationError
 
@@ -71,7 +73,8 @@ class LLMConfig:
 
     @property
     def is_local_ollama(self) -> bool:
-        return "localhost:11434" in self.base_url or "127.0.0.1:11434" in self.base_url
+        host = (urlparse(self.base_url).hostname or "").lower()
+        return host in {"localhost", "127.0.0.1", "::1"}
 
 
 @dataclass(slots=True)
@@ -96,11 +99,22 @@ class LLMClient:
 
     def __init__(self, config: LLMConfig | None = None, client: OpenAI | None = None) -> None:
         self.config = config or LLMConfig.from_env()
-        self._client = client or OpenAI(
-            base_url=self.config.base_url,
-            api_key=self.config.api_key,
-            timeout=self.config.timeout_s,
-        )
+        if client is not None:
+            self._client = client
+        else:
+            # Loopback Ollama/local servers should not be routed through HTTP_PROXY
+            # (university Wi-Fi / VPN proxies commonly return 403 for localhost:11434).
+            http_client = (
+                httpx.Client(trust_env=False, timeout=self.config.timeout_s)
+                if self.config.is_local_ollama
+                else None
+            )
+            self._client = OpenAI(
+                base_url=self.config.base_url,
+                api_key=self.config.api_key,
+                timeout=self.config.timeout_s,
+                http_client=http_client,
+            )
 
     def complete(
         self,
@@ -125,14 +139,17 @@ class LLMClient:
         }
         if json_mode:
             kwargs["response_format"] = {"type": "json_object"}
-        if not use_thinking and self.config.is_local_ollama:
-            kwargs["extra_body"] = {"think": False}
+        if not use_thinking:
+            # Ollama /v1/chat/completions ignores native `think: false` and maps OpenAI's
+            # `reasoning_effort: "none"` to thinking-off (works for Qwen3.5 & Gemma 4).
+            kwargs["reasoning_effort"] = "none"
 
         t0 = time.perf_counter()
         try:
             completion = self._client.chat.completions.create(**kwargs)
         except BadRequestError:
-            # Some OpenAI-compatible servers reject extra_body or json_object; retry cleanly.
+            # Non-reasoning models or servers that reject `reasoning_effort`: retry cleanly.
+            kwargs.pop("reasoning_effort", None)
             kwargs.pop("extra_body", None)
             completion = self._client.chat.completions.create(**kwargs)
         latency_s = time.perf_counter() - t0

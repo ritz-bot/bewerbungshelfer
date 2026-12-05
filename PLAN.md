@@ -390,7 +390,7 @@ Preference-pair caveat: if every pair differs only in surface errors (e.g. "sie"
 ```text
 bewerbungshelfer/
 ├── README.md  LICENSE  CHANGELOG.md  MODEL_CARD.md  DATA_CARD.md  PRIVACY.md  CONTRIBUTING.md
-├── docs/           DECISIONS.md  ARCHITECTURE.md  TECH_REPORT.md
+├── docs/           DECISIONS.md  PROGRESS_LOG.md  ARCHITECTURE.md  TECH_REPORT.md
 ├── pyproject.toml
 ├── config/rules.yaml              # law/number values (work-day limits etc.) with sources
 ├── src/bewerbung/

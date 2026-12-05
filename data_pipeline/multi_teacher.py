@@ -20,7 +20,9 @@ import json
 import os
 import random
 import re
+import threading
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -288,6 +290,25 @@ def _load_completed_keys(out_dir: Path) -> set[tuple[str, str]]:
     return completed
 
 
+def _load_saved_triage(out_dir: Path) -> dict[str, ParsedJD]:
+    """Reload completed `triage` ParsedJD records so resumes never re-pay for Call 1."""
+    saved: dict[str, ParsedJD] = {}
+    sft_path = out_dir / "sft_raw.jsonl"
+    if not sft_path.exists():
+        return saved
+    for line in sft_path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        if row.get("task") == "triage" and row.get("train_id") and row.get("messages"):
+            try:
+                content = row["messages"][-1]["content"]
+                saved[str(row["train_id"])] = ParsedJD.model_validate_json(content)
+            except Exception:  # noqa: BLE001
+                continue
+    return saved
+
+
 def _classify_pair_category(issues: list[GateIssue]) -> Literal["surface", "substantive"]:
     """Tag preference pair as `surface` only if ALL blocking errors are surface/formatting rules."""
     blocking = [i for i in issues if i.severity == "error"] or issues
@@ -305,6 +326,7 @@ def _evaluate_writer_gate(
     target_tone: ToneRegister,
     lt_mode: LTMode = "off",
     today: date | None = None,
+    pdf_lock: threading.Lock | None = None,
 ) -> GateResult:
     lint_res = lint_letter(
         letter_body,
@@ -313,13 +335,23 @@ def _evaluate_writer_gate(
         is_body_only=True,
     )
     grounding = check_entity_grounding(letter_body, profile)
-    pdf_res = compile_anschreiben_pdf(
-        profile=profile,
-        parsed_jd=fit_report.parsed_jd,
-        letter_body=letter_body,
-        target_language=target_lang,
-        today=today or date(2027, 1, 10),
-    )
+    if pdf_lock is not None:
+        with pdf_lock:
+            pdf_res = compile_anschreiben_pdf(
+                profile=profile,
+                parsed_jd=fit_report.parsed_jd,
+                letter_body=letter_body,
+                target_language=target_lang,
+                today=today or date(2027, 1, 10),
+            )
+    else:
+        pdf_res = compile_anschreiben_pdf(
+            profile=profile,
+            parsed_jd=fit_report.parsed_jd,
+            letter_body=letter_body,
+            target_language=target_lang,
+            today=today or date(2027, 1, 10),
+        )
     lt_res = check_languagetool(letter_body, language=target_lang, mode=lt_mode)
 
     all_issues: list[GateIssue] = [
@@ -631,9 +663,9 @@ def _save_run_state(
         "stats": stats,
     }
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "run_state.json").write_text(
-        json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8"
-    )
+    tmp_path = out_dir / "run_state.json.tmp"
+    tmp_path.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
+    os.replace(tmp_path, out_dir / "run_state.json")
 
 
 def run_multi_teacher_synthesis(
@@ -649,15 +681,20 @@ def run_multi_teacher_synthesis(
     lt_mode: LTMode = "off",
     include_exemplars: bool = False,
     seed: int = 202607,
+    workers: int = 1,
     verbose: bool = True,
     client_factory: Any | None = None,
 ) -> dict[str, Any]:
     """Run resumable multi-teacher synthesis across tasks with hard spend safety cap."""
     teacher_specs = {t: validate_teacher_license(t) for t in teachers}
+    state_lock = threading.Lock()
+    pdf_lock = threading.Lock()
+    budget_stop = threading.Event()
 
     def _log(msg: str) -> None:
         if verbose:
-            print(msg, flush=True)
+            with state_lock:
+                print(msg, flush=True)
 
     # Load inputs
     personas_by_id: dict[str, CandidateProfile] = {}
@@ -685,6 +722,7 @@ def run_multi_teacher_synthesis(
         cost_tracker = CostTracker(max_cost_usd=max_cost_usd)
 
     completed_keys = _load_completed_keys(out_dir)
+    saved_triage = _load_saved_triage(out_dir)
 
     # Setup LLM clients per teacher
     api_key = "ollama" if local_dry_run else load_dotenv_key("OPENROUTER_API_KEY")
@@ -709,7 +747,6 @@ def run_multi_teacher_synthesis(
             clients[model_id] = LLMClient(cfg)
 
     kb_router = KnowledgeRouter()
-    rng = random.Random(seed)
 
     sft_path = out_dir / "sft_raw.jsonl"
     pref_path = out_dir / "preference_raw.jsonl"
@@ -728,28 +765,55 @@ def run_multi_teacher_synthesis(
         "errors": 0,
     }
 
-    try:
-        for idx, row in enumerate(selected_rows):
-            train_id = str(row["train_id"])
-            persona = personas_by_id[str(row["persona_id"])]
-            archetype = str(row.get("archetype") or "mittelstand")
-            jd_text = str(row["jd_text"])
+    def _reserve_budget(
+        spec: TeacherSpec,
+        *,
+        est_prompt_tokens: int,
+        est_completion_tokens: int,
+    ) -> None:
+        with state_lock:
+            if budget_stop.is_set():
+                raise BudgetExceededError("Stopped because budget cap was reached.")
+            cost_tracker.check_before_call(
+                spec,
+                est_prompt_tokens=est_prompt_tokens,
+                est_completion_tokens=est_completion_tokens,
+            )
 
-            teacher_id = select_teacher_for_item(teachers, item_index=idx, archetype=archetype)
-            spec = teacher_specs[teacher_id]
-            client = clients[teacher_id]
+    def _process_one_row(idx: int, row: dict[str, Any]) -> None:
+        if budget_stop.is_set():
+            return
+        row_rng = random.Random(seed + idx)
+        train_id = str(row["train_id"])
+        persona = personas_by_id[str(row["persona_id"])]
+        archetype = str(row.get("archetype") or "mittelstand")
+        jd_text = str(row["jd_text"])
 
-            cached_fit_report: FitReport | None = None
+        teacher_id = select_teacher_for_item(teachers, item_index=idx, archetype=archetype)
+        spec = teacher_specs[teacher_id]
+        client = clients[teacher_id]
 
+        cached_fit_report: FitReport | None = None
+
+        try:
             # --- TASK 1: TRIAGE (Call 1) ---
             if "triage" in tasks or "writer" in tasks:
-                need_triage_sft = "triage" in tasks and (train_id, "triage") not in completed_keys
-                need_writer = "writer" in tasks and (train_id, "writer") not in completed_keys
+                with state_lock:
+                    triage_done = (train_id, "triage") in completed_keys
+                    writer_done = (train_id, "writer") in completed_keys
+                    saved_parsed = saved_triage.get(train_id)
+                need_triage_sft = "triage" in tasks and not triage_done
+                need_writer = "writer" in tasks and not writer_done
 
-                if need_triage_sft or need_writer:
-                    cost_tracker.check_before_call(
-                        spec, est_prompt_tokens=1800, est_completion_tokens=700
+                if not need_triage_sft and need_writer and saved_parsed is not None:
+                    cached_fit_report = _build_fit_report_from_parsed(
+                        saved_parsed, jd_text, persona
                     )
+                    if "triage" in tasks:
+                        with state_lock:
+                            stats["skipped_resumed"] += 1
+                elif need_triage_sft or need_writer:
+                    _reserve_budget(spec, est_prompt_tokens=1800, est_completion_tokens=700)
                     triage_msgs = build_triage_messages(jd_text, persona)
                     try:
                         parsed_jd, resp, first_try = client.complete_json(
@@ -759,67 +823,76 @@ def run_multi_teacher_synthesis(
                             max_tokens=1500,
                             retries=1,
                         )
-                        call_cost = cost_tracker.record_response(spec, resp)
+                        with state_lock:
+                            call_cost = cost_tracker.record_response(spec, resp)
+                            total_spent = cost_tracker.total_cost_usd
                         cached_fit_report = _build_fit_report_from_parsed(
                             parsed_jd, jd_text, persona
                         )
 
                         if need_triage_sft:
                             canonical_json = cached_fit_report.parsed_jd.model_dump_json()
-                            _append_jsonl(
-                                sft_path,
-                                {
-                                    "sample_id": f"{train_id}__triage",
-                                    "train_id": train_id,
-                                    "persona_id": persona.profile_id,
-                                    "task": "triage",
-                                    "archetype": archetype,
-                                    "teacher": teacher_id,
-                                    "teacher_license": spec.license_name,
-                                    "language": cached_fit_report.parsed_jd.language,
-                                    "tone": cached_fit_report.parsed_jd.tone,
-                                    "first_try_json": first_try,
-                                    "cost_usd": round(call_cost, 6),
-                                    "messages": [
-                                        *triage_msgs,
-                                        {"role": "assistant", "content": canonical_json},
-                                    ],
-                                    "created_at": datetime.now(UTC).isoformat(),
-                                },
-                            )
-                            completed_keys.add((train_id, "triage"))
-                            stats["sft_written"]["triage"] += 1
+                            with state_lock:
+                                _append_jsonl(
+                                    sft_path,
+                                    {
+                                        "sample_id": f"{train_id}__triage",
+                                        "train_id": train_id,
+                                        "persona_id": persona.profile_id,
+                                        "task": "triage",
+                                        "archetype": archetype,
+                                        "teacher": teacher_id,
+                                        "teacher_license": spec.license_name,
+                                        "language": cached_fit_report.parsed_jd.language,
+                                        "tone": cached_fit_report.parsed_jd.tone,
+                                        "first_try_json": first_try,
+                                        "cost_usd": round(call_cost, 6),
+                                        "messages": [
+                                            *triage_msgs,
+                                            {"role": "assistant", "content": canonical_json},
+                                        ],
+                                        "created_at": datetime.now(UTC).isoformat(),
+                                    },
+                                )
+                                completed_keys.add((train_id, "triage"))
+                                saved_triage[train_id] = cached_fit_report.parsed_jd
+                                stats["sft_written"]["triage"] += 1
                             _log(
                                 f"[{idx + 1}/{len(selected_rows)}] {train_id} | triage | "
                                 f"{teacher_id} | OK ({resp.latency_s}s) | "
-                                f"spent=${cost_tracker.total_cost_usd:.4f}"
+                                f"spent=${total_spent:.4f}"
                             )
                     except BudgetExceededError:
                         raise
                     except Exception as exc:  # noqa: BLE001
-                        stats["errors"] += 1
-                        stats["rejected_written"] += 1
+                        with state_lock:
+                            stats["errors"] += 1
+                            stats["rejected_written"] += 1
+                            _append_jsonl(
+                                rej_path,
+                                {
+                                    "train_id": train_id,
+                                    "task": "triage",
+                                    "teacher": teacher_id,
+                                    "error": str(exc),
+                                    "created_at": datetime.now(UTC).isoformat(),
+                                },
+                            )
                         _log(
                             f"[{idx + 1}/{len(selected_rows)}] {train_id} | triage | "
                             f"ERR: {str(exc)[:120]}"
                         )
-                        _append_jsonl(
-                            rej_path,
-                            {
-                                "train_id": train_id,
-                                "task": "triage",
-                                "teacher": teacher_id,
-                                "error": str(exc),
-                                "created_at": datetime.now(UTC).isoformat(),
-                            },
-                        )
                 elif "triage" in tasks:
-                    stats["skipped_resumed"] += 1
+                    with state_lock:
+                        stats["skipped_resumed"] += 1
 
             # --- TASK 2: WRITER (Call 2 + Gate + Conditional Call 3 Repair + ORPO Pair) ---
             if "writer" in tasks:
-                if (train_id, "writer") in completed_keys:
-                    stats["skipped_resumed"] += 1
+                with state_lock:
+                    writer_already_done = (train_id, "writer") in completed_keys
+                if writer_already_done:
+                    with state_lock:
+                        stats["skipped_resumed"] += 1
                 elif cached_fit_report is not None:
                     writer_msgs, target_lang, target_tone, routed_ids = build_writer_messages(
                         cached_fit_report,
@@ -827,9 +900,7 @@ def run_multi_teacher_synthesis(
                         kb_router=kb_router,
                         include_exemplars=include_exemplars,
                     )
-                    cost_tracker.check_before_call(
-                        spec, est_prompt_tokens=3200, est_completion_tokens=900
-                    )
+                    _reserve_budget(spec, est_prompt_tokens=3200, est_completion_tokens=900)
                     try:
                         w_resp = client.complete(
                             writer_msgs,
@@ -837,7 +908,8 @@ def run_multi_teacher_synthesis(
                             max_tokens=1100,
                             enable_thinking=False,
                         )
-                        w_cost = cost_tracker.record_response(spec, w_resp)
+                        with state_lock:
+                            w_cost = cost_tracker.record_response(spec, w_resp)
                         parsed_wl = parse_plan_and_letter(w_resp.content)
                         norm_body = normalize_german_body_typography(
                             parsed_wl.letter_body, language=target_lang, tone=target_tone
@@ -849,39 +921,41 @@ def run_multi_teacher_synthesis(
                             target_lang=target_lang,
                             target_tone=target_tone,
                             lt_mode=lt_mode,
+                            pdf_lock=pdf_lock,
                         )
 
                         if gate_res.passed:
-                            stats["writer_first_pass_ok"] += 1
                             assistant_text = _format_plan_letter_assistant(
                                 parsed_wl.plan_text, norm_body
                             )
-                            _append_jsonl(
-                                sft_path,
-                                {
-                                    "sample_id": f"{train_id}__writer",
-                                    "train_id": train_id,
-                                    "persona_id": persona.profile_id,
-                                    "task": "writer",
-                                    "archetype": archetype,
-                                    "teacher": teacher_id,
-                                    "teacher_license": spec.license_name,
-                                    "language": target_lang,
-                                    "tone": target_tone,
-                                    "routed_kb_ids": routed_ids,
-                                    "word_count": gate_res.word_count,
-                                    "page_count": gate_res.page_count,
-                                    "repaired": False,
-                                    "cost_usd": round(w_cost, 6),
-                                    "messages": [
-                                        *writer_msgs,
-                                        {"role": "assistant", "content": assistant_text},
-                                    ],
-                                    "created_at": datetime.now(UTC).isoformat(),
-                                },
-                            )
-                            completed_keys.add((train_id, "writer"))
-                            stats["sft_written"]["writer"] += 1
+                            with state_lock:
+                                stats["writer_first_pass_ok"] += 1
+                                _append_jsonl(
+                                    sft_path,
+                                    {
+                                        "sample_id": f"{train_id}__writer",
+                                        "train_id": train_id,
+                                        "persona_id": persona.profile_id,
+                                        "task": "writer",
+                                        "archetype": archetype,
+                                        "teacher": teacher_id,
+                                        "teacher_license": spec.license_name,
+                                        "language": target_lang,
+                                        "tone": target_tone,
+                                        "routed_kb_ids": routed_ids,
+                                        "word_count": gate_res.word_count,
+                                        "page_count": gate_res.page_count,
+                                        "repaired": False,
+                                        "cost_usd": round(w_cost, 6),
+                                        "messages": [
+                                            *writer_msgs,
+                                            {"role": "assistant", "content": assistant_text},
+                                        ],
+                                        "created_at": datetime.now(UTC).isoformat(),
+                                    },
+                                )
+                                completed_keys.add((train_id, "writer"))
+                                stats["sft_written"]["writer"] += 1
                             _log(
                                 f"[{idx + 1}/{len(selected_rows)}] {train_id} | writer | "
                                 f"{teacher_id} | PASS 1st-try ({gate_res.word_count}w, "
@@ -903,7 +977,7 @@ def run_multi_teacher_synthesis(
                                 target_language=target_lang,
                                 target_tone=target_tone,
                             )
-                            cost_tracker.check_before_call(
+                            _reserve_budget(
                                 spec, est_prompt_tokens=2600, est_completion_tokens=800
                             )
                             r_resp = client.complete(
@@ -912,7 +986,8 @@ def run_multi_teacher_synthesis(
                                 max_tokens=1000,
                                 enable_thinking=False,
                             )
-                            r_cost = cost_tracker.record_response(spec, r_resp)
+                            with state_lock:
+                                r_cost = cost_tracker.record_response(spec, r_resp)
                             rep_body = normalize_german_body_typography(
                                 parse_plan_and_letter(r_resp.content).letter_body,
                                 language=target_lang,
@@ -925,145 +1000,154 @@ def run_multi_teacher_synthesis(
                                 target_lang=target_lang,
                                 target_tone=target_tone,
                                 lt_mode=lt_mode,
+                                pdf_lock=pdf_lock,
                             )
 
                             if rep_gate.passed:
-                                stats["writer_repaired_ok"] += 1
                                 chosen_text = _format_plan_letter_assistant(
                                     parsed_wl.plan_text, rep_body
                                 )
                                 rejected_text = _format_plan_letter_assistant(
                                     parsed_wl.plan_text, norm_body
                                 )
-                                # 1) Clean writer SFT row (teaches 4B to pass on first shot)
-                                _append_jsonl(
-                                    sft_path,
-                                    {
-                                        "sample_id": f"{train_id}__writer",
-                                        "train_id": train_id,
-                                        "persona_id": persona.profile_id,
-                                        "task": "writer",
-                                        "archetype": archetype,
-                                        "teacher": teacher_id,
-                                        "teacher_license": spec.license_name,
-                                        "language": target_lang,
-                                        "tone": target_tone,
-                                        "routed_kb_ids": routed_ids,
-                                        "word_count": rep_gate.word_count,
-                                        "page_count": rep_gate.page_count,
-                                        "repaired": True,
-                                        "cost_usd": round(w_cost + r_cost, 6),
-                                        "messages": [
-                                            *writer_msgs,
-                                            {"role": "assistant", "content": chosen_text},
-                                        ],
-                                        "created_at": datetime.now(UTC).isoformat(),
-                                    },
-                                )
-                                # 2) Repair SFT row (teaches Call-3 surgical fixes)
-                                _append_jsonl(
-                                    sft_path,
-                                    {
-                                        "sample_id": f"{train_id}__repair",
-                                        "train_id": train_id,
-                                        "persona_id": persona.profile_id,
-                                        "task": "repair",
-                                        "archetype": archetype,
-                                        "teacher": teacher_id,
-                                        "teacher_license": spec.license_name,
-                                        "language": target_lang,
-                                        "tone": target_tone,
-                                        "repaired_codes": failed_codes,
-                                        "cost_usd": round(r_cost, 6),
-                                        "messages": [
-                                            *repair_msgs,
-                                            {
-                                                "role": "assistant",
-                                                "content": f"<letter>\n{rep_body}\n</letter>",
-                                            },
-                                        ],
-                                        "created_at": datetime.now(UTC).isoformat(),
-                                    },
-                                )
-                                # 3) ORPO preference pair (chosen=repaired pass, rejected=raw fail)
-                                _append_jsonl(
-                                    pref_path,
-                                    {
-                                        "pair_id": f"{train_id}__writer_orpo",
-                                        "train_id": train_id,
-                                        "persona_id": persona.profile_id,
-                                        "task": "writer",
-                                        "archetype": archetype,
-                                        "teacher": teacher_id,
-                                        "language": target_lang,
-                                        "tone": target_tone,
-                                        "pair_category": _classify_pair_category(gate_res.issues),
-                                        "rejection_codes": failed_codes,
-                                        "prompt_messages": writer_msgs,
-                                        "chosen": chosen_text,
-                                        "rejected": rejected_text,
-                                        "created_at": datetime.now(UTC).isoformat(),
-                                    },
-                                )
-                                completed_keys.add((train_id, "writer"))
-                                stats["sft_written"]["writer"] += 1
-                                stats["sft_written"]["repair"] += 1
-                                stats["preference_pairs_written"] += 1
+                                with state_lock:
+                                    stats["writer_repaired_ok"] += 1
+                                    # 1) Clean writer SFT row
+                                    _append_jsonl(
+                                        sft_path,
+                                        {
+                                            "sample_id": f"{train_id}__writer",
+                                            "train_id": train_id,
+                                            "persona_id": persona.profile_id,
+                                            "task": "writer",
+                                            "archetype": archetype,
+                                            "teacher": teacher_id,
+                                            "teacher_license": spec.license_name,
+                                            "language": target_lang,
+                                            "tone": target_tone,
+                                            "routed_kb_ids": routed_ids,
+                                            "word_count": rep_gate.word_count,
+                                            "page_count": rep_gate.page_count,
+                                            "repaired": True,
+                                            "cost_usd": round(w_cost + r_cost, 6),
+                                            "messages": [
+                                                *writer_msgs,
+                                                {"role": "assistant", "content": chosen_text},
+                                            ],
+                                            "created_at": datetime.now(UTC).isoformat(),
+                                        },
+                                    )
+                                    # 2) Repair SFT row
+                                    _append_jsonl(
+                                        sft_path,
+                                        {
+                                            "sample_id": f"{train_id}__repair",
+                                            "train_id": train_id,
+                                            "persona_id": persona.profile_id,
+                                            "task": "repair",
+                                            "archetype": archetype,
+                                            "teacher": teacher_id,
+                                            "teacher_license": spec.license_name,
+                                            "language": target_lang,
+                                            "tone": target_tone,
+                                            "repaired_codes": failed_codes,
+                                            "cost_usd": round(r_cost, 6),
+                                            "messages": [
+                                                *repair_msgs,
+                                                {
+                                                    "role": "assistant",
+                                                    "content": f"<letter>\n{rep_body}\n</letter>",
+                                                },
+                                            ],
+                                            "created_at": datetime.now(UTC).isoformat(),
+                                        },
+                                    )
+                                    # 3) ORPO preference pair
+                                    _append_jsonl(
+                                        pref_path,
+                                        {
+                                            "pair_id": f"{train_id}__writer_orpo",
+                                            "train_id": train_id,
+                                            "persona_id": persona.profile_id,
+                                            "task": "writer",
+                                            "archetype": archetype,
+                                            "teacher": teacher_id,
+                                            "language": target_lang,
+                                            "tone": target_tone,
+                                            "pair_category": _classify_pair_category(
+                                                gate_res.issues
+                                            ),
+                                            "rejection_codes": failed_codes,
+                                            "prompt_messages": writer_msgs,
+                                            "chosen": chosen_text,
+                                            "rejected": rejected_text,
+                                            "created_at": datetime.now(UTC).isoformat(),
+                                        },
+                                    )
+                                    completed_keys.add((train_id, "writer"))
+                                    stats["sft_written"]["writer"] += 1
+                                    stats["sft_written"]["repair"] += 1
+                                    stats["preference_pairs_written"] += 1
                                 _log(
                                     f"[{idx + 1}/{len(selected_rows)}] {train_id} | writer+repair "
                                     f"| PASS+ORPO ({rep_gate.word_count}w, {r_resp.latency_s}s)"
                                 )
                             else:
-                                stats["writer_failed_both"] += 1
-                                stats["rejected_written"] += 1
+                                with state_lock:
+                                    stats["writer_failed_both"] += 1
+                                    stats["rejected_written"] += 1
+                                    _append_jsonl(
+                                        rej_path,
+                                        {
+                                            "train_id": train_id,
+                                            "task": "writer",
+                                            "teacher": teacher_id,
+                                            "initial_codes": failed_codes,
+                                            "repaired_codes": [
+                                                i.code
+                                                for i in rep_gate.issues
+                                                if i.severity == "error"
+                                            ],
+                                            "created_at": datetime.now(UTC).isoformat(),
+                                        },
+                                    )
+                                    completed_keys.add((train_id, "writer"))
                                 _log(
                                     f"[{idx + 1}/{len(selected_rows)}] {train_id} | writer | "
                                     "FAIL both passes"
                                 )
-                                _append_jsonl(
-                                    rej_path,
-                                    {
-                                        "train_id": train_id,
-                                        "task": "writer",
-                                        "teacher": teacher_id,
-                                        "initial_codes": failed_codes,
-                                        "repaired_codes": [
-                                            i.code for i in rep_gate.issues if i.severity == "error"
-                                        ],
-                                        "created_at": datetime.now(UTC).isoformat(),
-                                    },
-                                )
-                                completed_keys.add((train_id, "writer"))
                     except BudgetExceededError:
                         raise
                     except Exception as exc:  # noqa: BLE001
-                        stats["errors"] += 1
-                        stats["rejected_written"] += 1
-                        _append_jsonl(
-                            rej_path,
-                            {
-                                "train_id": train_id,
-                                "task": "writer",
-                                "teacher": teacher_id,
-                                "error": str(exc),
-                                "created_at": datetime.now(UTC).isoformat(),
-                            },
-                        )
+                        with state_lock:
+                            stats["errors"] += 1
+                            stats["rejected_written"] += 1
+                            _append_jsonl(
+                                rej_path,
+                                {
+                                    "train_id": train_id,
+                                    "task": "writer",
+                                    "teacher": teacher_id,
+                                    "error": str(exc),
+                                    "created_at": datetime.now(UTC).isoformat(),
+                                },
+                            )
 
             # --- TASK 3: CRITIQUE (Frozen critique.jinja on synthetic flawed CV excerpt) ---
             if "critique" in tasks:
-                if (train_id, "critique") in completed_keys:
-                    stats["skipped_resumed"] += 1
+                with state_lock:
+                    critique_done = (train_id, "critique") in completed_keys
+                if critique_done:
+                    with state_lock:
+                        stats["skipped_resumed"] += 1
                 else:
-                    flawed_cv = _synthesize_flawed_cv_excerpt(persona, rng)
+                    flawed_cv = _synthesize_flawed_cv_excerpt(persona, row_rng)
                     critique_msgs = build_critique_messages(
                         doc_type="Lebenslauf",
                         draft_text=flawed_cv,
                         jd_text=jd_text,
                     )
-                    cost_tracker.check_before_call(
-                        spec, est_prompt_tokens=1600, est_completion_tokens=700
-                    )
+                    _reserve_budget(spec, est_prompt_tokens=1600, est_completion_tokens=700)
                     try:
                         c_report, c_resp, _ = client.complete_json(
                             critique_msgs,
@@ -1072,76 +1156,83 @@ def run_multi_teacher_synthesis(
                             max_tokens=2000,
                             retries=1,
                         )
-                        c_cost = cost_tracker.record_response(spec, c_resp)
+                        with state_lock:
+                            c_cost = cost_tracker.record_response(spec, c_resp)
+                            if c_report.issues:
+                                _append_jsonl(
+                                    sft_path,
+                                    {
+                                        "sample_id": f"{train_id}__critique",
+                                        "train_id": train_id,
+                                        "persona_id": persona.profile_id,
+                                        "task": "critique",
+                                        "archetype": archetype,
+                                        "teacher": teacher_id,
+                                        "teacher_license": spec.license_name,
+                                        "cost_usd": round(c_cost, 6),
+                                        "messages": [
+                                            *critique_msgs,
+                                            {
+                                                "role": "assistant",
+                                                "content": c_report.model_dump_json(),
+                                            },
+                                        ],
+                                        "created_at": datetime.now(UTC).isoformat(),
+                                    },
+                                )
+                                stats["sft_written"]["critique"] += 1
+                            else:
+                                stats["rejected_written"] += 1
+                                _append_jsonl(
+                                    rej_path,
+                                    {
+                                        "train_id": train_id,
+                                        "task": "critique",
+                                        "teacher": teacher_id,
+                                        "error": "Critique returned 0 issues on flawed CV excerpt",
+                                        "created_at": datetime.now(UTC).isoformat(),
+                                    },
+                                )
+                            completed_keys.add((train_id, "critique"))
                         if c_report.issues:
-                            _append_jsonl(
-                                sft_path,
-                                {
-                                    "sample_id": f"{train_id}__critique",
-                                    "train_id": train_id,
-                                    "persona_id": persona.profile_id,
-                                    "task": "critique",
-                                    "archetype": archetype,
-                                    "teacher": teacher_id,
-                                    "teacher_license": spec.license_name,
-                                    "cost_usd": round(c_cost, 6),
-                                    "messages": [
-                                        *critique_msgs,
-                                        {
-                                            "role": "assistant",
-                                            "content": c_report.model_dump_json(),
-                                        },
-                                    ],
-                                    "created_at": datetime.now(UTC).isoformat(),
-                                },
-                            )
-                            stats["sft_written"]["critique"] += 1
                             _log(
                                 f"[{idx + 1}/{len(selected_rows)}] {train_id} | critique | "
                                 f"{teacher_id} | OK ({len(c_report.issues)} issues, "
                                 f"{c_resp.latency_s}s)"
                             )
                         else:
-                            stats["rejected_written"] += 1
                             _log(
                                 f"[{idx + 1}/{len(selected_rows)}] {train_id} | critique | "
                                 "REJECT (0 issues)"
                             )
+                    except BudgetExceededError:
+                        raise
+                    except Exception as exc:  # noqa: BLE001
+                        with state_lock:
+                            stats["errors"] += 1
+                            stats["rejected_written"] += 1
                             _append_jsonl(
                                 rej_path,
                                 {
                                     "train_id": train_id,
                                     "task": "critique",
                                     "teacher": teacher_id,
-                                    "error": "Critique returned 0 issues on flawed CV excerpt",
+                                    "error": str(exc),
                                     "created_at": datetime.now(UTC).isoformat(),
                                 },
                             )
-                        completed_keys.add((train_id, "critique"))
-                    except BudgetExceededError:
-                        raise
-                    except Exception as exc:  # noqa: BLE001
-                        stats["errors"] += 1
-                        stats["rejected_written"] += 1
                         _log(
                             f"[{idx + 1}/{len(selected_rows)}] {train_id} | critique | "
                             f"ERR: {str(exc)[:120]}"
                         )
-                        _append_jsonl(
-                            rej_path,
-                            {
-                                "train_id": train_id,
-                                "task": "critique",
-                                "teacher": teacher_id,
-                                "error": str(exc),
-                                "created_at": datetime.now(UTC).isoformat(),
-                            },
-                        )
 
             # --- TASK 4: CV BULLET TAILOR (Grounded bullet rewriting) ---
             if "cv_tailor" in tasks:
-                if (train_id, "cv_tailor") in completed_keys:
-                    stats["skipped_resumed"] += 1
+                with state_lock:
+                    cv_done = (train_id, "cv_tailor") in completed_keys
+                if cv_done:
+                    with state_lock:
+                        stats["skipped_resumed"] += 1
                 else:
                     target_cv_lang: Literal["de", "en"] = (
                         "de" if row["expected"]["language"] == "de" else "en"
@@ -1152,7 +1243,7 @@ def run_multi_teacher_synthesis(
                         language=target_cv_lang,
                     )
                     if orig_map:
-                        cost_tracker.check_before_call(
+                        _reserve_budget(
                             spec, est_prompt_tokens=1800, est_completion_tokens=700
                         )
                         try:
@@ -1163,7 +1254,6 @@ def run_multi_teacher_synthesis(
                                 max_tokens=1200,
                                 retries=1,
                             )
-                            t_cost = cost_tracker.record_response(spec, t_resp)
                             # Verify EVERY tailored bullet passes deterministic grounding
                             bad_claims: list[str] = []
                             for item in payload.items:
@@ -1171,81 +1261,103 @@ def run_multi_teacher_synthesis(
                                     g = check_entity_grounding(b, persona)
                                     if not g.passed:
                                         bad_claims.extend(u.claim for u in g.unsupported_claims)
+                            with state_lock:
+                                t_cost = cost_tracker.record_response(spec, t_resp)
+                                if not bad_claims and payload.items:
+                                    _append_jsonl(
+                                        sft_path,
+                                        {
+                                            "sample_id": f"{train_id}__cv_tailor",
+                                            "train_id": train_id,
+                                            "persona_id": persona.profile_id,
+                                            "task": "cv_tailor",
+                                            "archetype": archetype,
+                                            "teacher": teacher_id,
+                                            "teacher_license": spec.license_name,
+                                            "language": target_cv_lang,
+                                            "cost_usd": round(t_cost, 6),
+                                            "messages": [
+                                                *cv_msgs,
+                                                {
+                                                    "role": "assistant",
+                                                    "content": payload.model_dump_json(),
+                                                },
+                                            ],
+                                            "created_at": datetime.now(UTC).isoformat(),
+                                        },
+                                    )
+                                    stats["sft_written"]["cv_tailor"] += 1
+                                else:
+                                    stats["rejected_written"] += 1
+                                    _append_jsonl(
+                                        rej_path,
+                                        {
+                                            "train_id": train_id,
+                                            "task": "cv_tailor",
+                                            "teacher": teacher_id,
+                                            "unsupported_claims": sorted(set(bad_claims)),
+                                            "created_at": datetime.now(UTC).isoformat(),
+                                        },
+                                    )
+                                completed_keys.add((train_id, "cv_tailor"))
                             if not bad_claims and payload.items:
-                                _append_jsonl(
-                                    sft_path,
-                                    {
-                                        "sample_id": f"{train_id}__cv_tailor",
-                                        "train_id": train_id,
-                                        "persona_id": persona.profile_id,
-                                        "task": "cv_tailor",
-                                        "archetype": archetype,
-                                        "teacher": teacher_id,
-                                        "teacher_license": spec.license_name,
-                                        "language": target_cv_lang,
-                                        "cost_usd": round(t_cost, 6),
-                                        "messages": [
-                                            *cv_msgs,
-                                            {
-                                                "role": "assistant",
-                                                "content": payload.model_dump_json(),
-                                            },
-                                        ],
-                                        "created_at": datetime.now(UTC).isoformat(),
-                                    },
-                                )
-                                stats["sft_written"]["cv_tailor"] += 1
                                 _log(
                                     f"[{idx + 1}/{len(selected_rows)}] {train_id} | cv_tailor | "
                                     f"{teacher_id} | OK ({t_resp.latency_s}s)"
                                 )
                             else:
-                                stats["rejected_written"] += 1
                                 _log(
                                     f"[{idx + 1}/{len(selected_rows)}] {train_id} | cv_tailor | "
                                     f"REJECT grounding={sorted(set(bad_claims))}"
                                 )
+                        except BudgetExceededError:
+                            raise
+                        except Exception as exc:  # noqa: BLE001
+                            with state_lock:
+                                stats["errors"] += 1
+                                stats["rejected_written"] += 1
                                 _append_jsonl(
                                     rej_path,
                                     {
                                         "train_id": train_id,
                                         "task": "cv_tailor",
                                         "teacher": teacher_id,
-                                        "unsupported_claims": sorted(set(bad_claims)),
+                                        "error": str(exc),
                                         "created_at": datetime.now(UTC).isoformat(),
                                     },
                                 )
-                            completed_keys.add((train_id, "cv_tailor"))
-                        except BudgetExceededError:
-                            raise
-                        except Exception as exc:  # noqa: BLE001
-                            stats["errors"] += 1
-                            stats["rejected_written"] += 1
                             _log(
                                 f"[{idx + 1}/{len(selected_rows)}] {train_id} | cv_tailor | "
                                 f"ERR: {str(exc)[:120]}"
                             )
-                            _append_jsonl(
-                                rej_path,
-                                {
-                                    "train_id": train_id,
-                                    "task": "cv_tailor",
-                                    "teacher": teacher_id,
-                                    "error": str(exc),
-                                    "created_at": datetime.now(UTC).isoformat(),
-                                },
-                            )
+        except BudgetExceededError as exc:
+            with state_lock:
+                budget_stop.set()
+                stats["stopped_for_budget"] = True
+                stats["budget_message"] = str(exc)
+        finally:
+            with state_lock:
+                _save_run_state(
+                    out_dir,
+                    cost_tracker=cost_tracker,
+                    stats={**stats, "sft_written": dict(stats["sft_written"])},
+                    teachers=teachers,
+                    local_dry_run=local_dry_run,
+                )
 
-            _save_run_state(
-                out_dir,
-                cost_tracker=cost_tracker,
-                stats={**stats, "sft_written": dict(stats["sft_written"])},
-                teachers=teachers,
-                local_dry_run=local_dry_run,
-            )
-    except BudgetExceededError as exc:
-        stats["stopped_for_budget"] = True
-        stats["budget_message"] = str(exc)
+    if workers <= 1:
+        for idx, row in enumerate(selected_rows):
+            if budget_stop.is_set():
+                break
+            _process_one_row(idx, row)
+    else:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = [
+                pool.submit(_process_one_row, idx, row)
+                for idx, row in enumerate(selected_rows)
+            ]
+            for fut in as_completed(futures):
+                fut.result()
 
     final_stats = {
         **stats,
@@ -1283,6 +1395,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--lt-mode", choices=["off", "local", "public"], default="off")
     parser.add_argument("--include-exemplars", action="store_true")
     parser.add_argument("--seed", type=int, default=202607)
+    parser.add_argument("--workers", type=int, default=1)
     args = parser.parse_args(argv)
 
     teachers = (
@@ -1302,6 +1415,7 @@ def main(argv: list[str] | None = None) -> int:
         lt_mode=args.lt_mode,
         include_exemplars=args.include_exemplars,
         seed=args.seed,
+        workers=args.workers,
     )
     print(json.dumps(summary, indent=2, ensure_ascii=False))
     return 0

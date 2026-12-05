@@ -2,7 +2,7 @@
 
 Open-source, local-first German tech job-application assistant for international students and non-EU graduates applying to **Werkstudent**, **Praktikum**, **HiWi / Abschlussarbeit**, and entry-level tech roles (AI/ML, Software Engineering, Data Science) in Germany.
 
-> **Current Status:** **`v0.2.0` Released (Weeks 0–6 Complete)** — `70/70 pytest` passing, `0 ruff` errors, 4-tab Editorial Streamlit Studio (Job Fit & Triage · Anschreiben Studio + Live A4 PDF · 0-LLM `Bewerbungs-Check` · **Lebenslauf & ATS CV Studio + `Bewerbungsmappe.pdf` Bundler**), CLI (`generate`, `check`, `parse-cv`, `grade`, `cv`), frozen copyright-clean eval set (`SHA256SUMS`), frozen `v0.1.0` canonical prompts, and complete **26 KB norms + 8 gold exemplars**. Next up: **Weeks 7–10** — Synthetic dataset generation + Kaggle `T4 x2` QLoRA SFT & ORPO fine-tuning of `Qwen3.5-4B`!
+> **Current Status:** **Weeks 0–7 Complete (`v0.2.0` + €0 Synthetic Data Engine)** — `79/79 pytest` passing, `0 ruff` errors, 4-tab Editorial Streamlit Studio (Job Fit & Triage · Anschreiben Studio + Live A4 PDF · 0-LLM `Bewerbungs-Check` · Lebenslauf & ATS CV Studio + `Bewerbungsmappe.pdf` Bundler), CLI (`generate`, `check`, `parse-cv`, `grade`, `cv`), frozen copyright-clean eval set (`SHA256SUMS`), frozen `v0.1.0` canonical prompts, complete **26 KB norms + 8 gold exemplars**, **562** derived live market records (`data/raw/` purged per § 44b UrhG), **300** verified training personas, **600** copyright-clean synthetic JDs (0% eval leakage), and resumable permissive multi-teacher synthesis engine (`multi_teacher.py`) live-verified via €0 local Ollama dry-run. Next up: **50-sample OpenRouter pilot (~€0.35) → Week 8 bulk synthesis & filtering → Weeks 9–10 Kaggle `T4 x2` QLoRA SFT & ORPO on `Qwen3.5-4B`!**
 
 ---
 
@@ -66,20 +66,21 @@ Upload [`training/notebooks/smoke_test_kaggle.ipynb`](./training/notebooks/smoke
 
 ---
 
-## Implemented Modules (Through Week 3)
+## Implemented Modules (Through Week 7)
 
 - `config/rules.yaml` — Externalized § 16b (`140/280`) & § 20 (`18 mo`) AufenthG rules, DIN 5008 bounds, banned clichés, outdated-law patterns.
-- `knowledge/` (`CC-BY-4.0`) — 18 YAML-tagged German norm docs + 6 independent linter-verified gold exemplar bodies.
-- `eval/eval_set/` — Frozen copyright-clean benchmark (`28 personas`, `100 JDs`, `30 traps`, `30 flawed/control letters`, `SHA256SUMS` locked in CI).
-- `src/bewerbung/parsing/` — Canonical Pydantic v2 schemas (`schemas.py`) + `pymupdf` CV extraction, ATS check & SHA-256 cached Call-0 parser (`cv_parser.py`).
+- `knowledge/` (`CC-BY-4.0`) — **26** YAML-tagged German norm/phrase/work-rule docs + **8** independent linter-verified gold exemplar bodies.
+- `eval/eval_set/` & `eval/` — Frozen copyright-clean benchmark (`28 personas`, `100 JDs`, `30 traps`, `30 flawed/control letters`, `SHA256SUMS` locked in CI) + `auto_metrics.py`, cross-family `gemma4:e4b` `judge.py`, `calibrate.py`, and `v0.1_report.md`.
+- `src/bewerbung/parsing/` — Canonical Pydantic v2 schemas (`schemas.py`) + `pymupdf` CV text/hyperlink extraction, ATS check & SHA-256 cached Call-0 parser (`cv_parser.py`).
 - `src/bewerbung/llm/` — OpenAI-compatible client (`client.py`, loopback proxy-safe, `reasoning_effort="none"`, JSON retry) + stateful `<plan>/<letter>` stream parser (`structured.py`).
 - `src/bewerbung/kb/router.py` — Deterministic YAML metadata router + `rank-bm25` lexical search.
-- `src/bewerbung/prompts/*.jinja` — 5 draft canonical task prompts (`profile_extract`, `triage`, `writer`, `repair`, `critique`).
-- `src/bewerbung/utils/` — `salutation.py` (Duden/DIN 5008 `Prof.`/`Dr.` & gender-safe rules), `grade_conversion.py` (Modified Bavarian Formula with explicit `N_min`).
-- `src/bewerbung/checks/` — `linter.py` (leak guard, clichés, register, outdated law, typography normalizer), `blockers.py` (language, `Du`/`Sie`, photo ban, hard blockers), `entity_grounding.py` (partial local skill/metric/CEFR grounding), `languagetool.py` (3-mode adapter).
-- `src/bewerbung/render/` — Offline DIN 5008 Form B Typst template (`templates/anschreiben.typ`), bundled OFL Inter fonts (`fonts/`), and 1-page PDF compiler (`compiler.py`).
-- `src/bewerbung/pipeline/` & `src/bewerbung/cli.py` — Full 2–3 call orchestrator (`triage`, `writer`, `repair`, `orchestrator`) + working `bewerbungshelfer` CLI.
-- `data_pipeline/` — `ba_collector.py`, `arbeitnow_collector.py`, `tdm_compliance.py`, `purge_raw_jds.py`, `defect_injector.py`.
+- `src/bewerbung/prompts/*.jinja` — 5 **frozen `v0.1.0`** canonical task prompts (`profile_extract`, `triage`, `writer`, `repair`, `critique`).
+- `src/bewerbung/utils/` — `salutation.py` (Duden/DIN 5008 `Prof.`/`Dr.` & gender-safe rules), `grade_conversion.py` (Modified Bavarian Formula with explicit `N_min`), `pdf_bundler.py` (Separate ATS ZIP vs Merged `Bewerbungsmappe.pdf`).
+- `src/bewerbung/checks/` — `linter.py`, `blockers.py`, `entity_grounding.py`, `languagetool.py`.
+- `src/bewerbung/render/` — Offline DIN 5008 Form B `anschreiben.typ` + single-column ATS `lebenslauf.typ`, bundled OFL Inter fonts (`fonts/`), and 1-page PDF compiler (`compiler.py`).
+- `src/bewerbung/pipeline/` & `src/bewerbung/cli.py` — Full 2–3 call orchestrator (`triage`, `writer`, `repair`, `orchestrator`), Lebenslauf audit & grounded bullet tailoring (`critique.py`), and `bewerbungshelfer` CLI (`generate`, `check`, `parse-cv`, `grade`, `cv`).
+- `app/streamlit_app.py` — 4-tab Editorial Streamlit Studio (Job Fit & Triage · Anschreiben Studio + Live A4 PDF · 0-LLM `Bewerbungs-Check` · Lebenslauf & ATS Studio).
+- `data_pipeline/` — `ba_collector.py`, `arbeitnow_collector.py`, `tdm_compliance.py`, `purge_raw_jds.py`, `defect_injector.py`, **`derive_and_purge.py`** (562 live derived records, `data/raw/` purged), **`personas.py`** (300 verified personas), **`synth_jds.py`** (600 copyright-clean JDs, 0% eval leakage), **`multi_teacher.py`** (Apache-2.0/MIT 3-teacher rotator + hard USD cap + ORPO pair capture).
 
 ---
 

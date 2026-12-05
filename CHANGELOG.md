@@ -2,6 +2,13 @@
 
 All notable changes to **Bewerbungshelfer** are documented in this file.
 
+## [Unreleased] — 2026-12-05 (Week 7 — €0 Synthetic Data Engine, 300 Personas, 600 Synthetic JDs & Multi-Teacher Pipeline)
+- Added `data_pipeline/derive_and_purge.py`: live Bundesagentur + Arbeitnow collector with 3-gram Jaccard dedup, copyright-clean metadata extraction (`data/derived/train_jd_fields.jsonl`: 562 records), and guaranteed `finally:` § 44b purge (`data/raw/` verified empty).
+- Added `data_pipeline/personas.py`: generated **300** Pydantic-validated training personas (`data/synth/personas_300.jsonl` + 30-row review sheet) across 32 origins, 31 German university cities, exact permit/CEFR quotas, Modified Bavarian grades, realistic edge cases, and **0%** eval/starter leakage.
+- Added `data_pipeline/synth_jds.py`: generated **600** copyright-clean synthetic JDs (`data/synth/synth_jds_600.jsonl`: 390 DE / 210 EN, 600 unique fictional companies, 300/300 personas paired) with **0%** company overlap and max 5-gram Jaccard `0.0219` vs frozen `eval_set` & `traps_30`.
+- Added `data_pipeline/multi_teacher.py`: resumable Apache-2.0/MIT-only 3-teacher synthesis engine using frozen `v0.1.0` Jinja prompts verbatim (`triage`, `writer`, `repair`, `critique`, `cv_tailor`), persisted hard `--max-cost-usd` spend breaker, automatic `(chosen, rejected)` ORPO preference-pair capture, and `--local-dry-run` verified live on Ollama `qwen3.5:9b` (€0.00, 8 SFT rows + 1 ORPO pair + seamless resume).
+- Added `tests/test_week7_data_pipeline.py` → **79 / 79 `pytest` passing**, **0 `ruff` errors**.
+
 ## [0.2.0] — 2026-12-05 (Week 6 — Lebenslauf Audit, ATS Typst CV, Bewerbungsmappe Bundler & Final KB)
 - Added `src/bewerbung/pipeline/critique.py`: 0-LLM German Lebenslauf audit (timeline gaps >3 mo, home-country leaks, missing GitHub, unconverted grades, photo ban), frozen `critique.jinja` runner, and JD-grounded CV bullet tailoring with deterministic `entity_grounding` hallucination rejection.
 - Added offline single-column ATS-safe Typst CV template (`src/bewerbung/render/templates/lebenslauf.typ`, `compile_lebenslauf_pdf`) using bundled OFL Inter font with verified top-to-bottom `pymupdf` reading order.

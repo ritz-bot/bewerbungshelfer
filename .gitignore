@@ -18,6 +18,9 @@ build/
 # Raw scraped job postings (MUST NEVER BE COMMITTED — §44b UrhG)
 data/raw/
 
+# Large intermediate multi-teacher synthesis checkpoints (published cleanly via HF Hub in Week 8)
+data/synth/*_run/
+
 # Personal user data / cached CVs
 *.cv.pdf
 profile.json

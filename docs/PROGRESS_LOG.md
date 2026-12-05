@@ -196,3 +196,29 @@ A factual, chronological log of everything built, measured, debugged, and locked
 ### Verification Snapshot (`v0.2.0`)
 - **`pytest -v`:** **70 / 70 passed** (including 4-tab headless Streamlit `AppTest`, ATS single-column reading-order check, grounded bullet anti-hallucination guard, both bundler modes, and all 8 gold exemplars).
 - **`ruff check src data_pipeline eval tests app`:** **All checks passed (0 errors).**
+
+---
+
+## 2026-12-05 — Week 7 (Phase 4b): €0 Synthetic Data Engine, Live § 44b TDM Pull, 300 Personas, 600 Synthetic JDs & Multi-Teacher Pipeline
+
+### Built & Verified (€0 Spend)
+- **Live Real-JD Pull + Immediate § 44b Purge (`data_pipeline/derive_and_purge.py`):**
+  - Pulled **600** live postings (350 Bundesagentur für Arbeit + 250 Arbeitnow, `0` source errors, respecting `robots.txt` & `TDM-Reservation` opt-outs), deduplicated via normalized `(title, company)` + 3-gram Jaccard (`>= 0.75`, dropping 38 duplicates), extracted **562 copyright-clean derived metadata records** into `data/derived/train_jd_fields.jsonl` (zero raw text snippets), and unconditionally purged `data/raw/week7_pull/` in `finally:` (`find data/raw -type f` = **`0` files**).
+  - Live 2026 German market ground-truth captured: `72% DE / 27% EN / 1% mixed`, DE tone ~`67% Du / 33% Sie`, top skills `Python (217)`, `SQL (87)`, `Java (56)`, `Docker (51)`, `Kubernetes (50)`, `TypeScript (46)`, `C++ (46)`, `Linux/AWS/Azure (42 each)`, `C1 German required (138 / 25%)`.
+- **300 Verified Training Personas (`data_pipeline/personas.py` → `data/synth/personas_300.jsonl` + `personas_review_30.jsonl`):**
+  - 300 Pydantic-validated `CandidateProfile` objects, **300 unique names**, **32 origin countries**, **31 German university cities**, exact target quotas (`195` § 16b / `60` § 20 / `30` EU / `15` other; German CEFR `45 A1 / 90 A2 / 75 B1 / 45 B2 / 30 C1 / 15 native`), mathematically verified Modified Bavarian Formula grades, and realistic edge cases (`44` zero-corporate-exp, `65` non-CS pivots, `56` visa/admission gaps, `29` graduating `<6 mo`, `91` small-town relocators).
+  - Programmatic anti-leakage assertion: **0 collisions** against frozen `eval/eval_set/personas_eval.jsonl` and `starter_personas.yaml`.
+- **600 Copyright-Clean Synthetic JDs (`data_pipeline/synth_jds.py` → `data/synth/synth_jds_600.jsonl`):**
+  - Grounded in derived German city weights (`390 DE / 210 EN`; `228 werkstudent`, `108 junior`, `84 praktikum_freiwillig`, `66 praktikum_pflicht`, `66 hiwi`, `48 abschlussarbeit`; `203 mittelstand`, `167 startup`, `153 konzern`, `77 research`), **600 unique fictional companies**, **300/300 personas paired (100%)**, and rich deterministic blocker variety (`76 GERMAN_LEVEL_GAP`, `73 LOCATION_MISMATCH`, `49 SHORT_REMAINING_STUDY`, `43 PFLICHTPRAKTIKUM_ONLY`, `107 photo_explicitly_forbidden`).
+  - Programmatic anti-leakage assertion against all 100 frozen eval JDs + 30 traps: **`0` company leaks**, max word 5-gram Jaccard = **`0.0219`** (threshold `< 0.25`).
+- **Resumable Multi-Teacher Synthesis Engine (`data_pipeline/multi_teacher.py`):**
+  - Strict Apache-2.0 / MIT teacher registry (`mistralai/mistral-large-2512`, `qwen/qwen3.5-122b-a10b`, `deepseek/deepseek-v3.2`, plus local `qwen3.5:9b` for dry-runs); hard-blocks proprietary (`gpt-`, `claude-`, `gemini-`) and CC-BY-NC (`teuken`) models.
+  - Rotates teachers evenly across all 4 tone archetypes using frozen `v0.1.0` Jinja prompts verbatim (`triage`, `writer`, `repair`, `critique`, `cv_tailor`), enforces a persisted hard `--max-cost-usd` safety circuit breaker, and automatically captures `(chosen, rejected)` ORPO preference pairs whenever a teacher draft fails the deterministic Gate and passes Call-3 repair.
+- **3 Real Issues Caught & Fixed During Week-7 Verification:**
+  1. **Realism Audit on `personas_review_30.jsonl`:** Caught European/DACH personas assigned South-Asian `B.Tech.` degrees → split into `CS_BACHELORS_SOUTH_ASIA` vs `CS_BACHELORS_GENERAL`.
+  2. **Work-Mode Extraction Miss (`derive_and_purge.py`):** `infer_work_mode()` previously scanned only `description`, missing `(Hybrid)` in `location`/`title` → fixed to scan `title + location + description`.
+  3. **Live Local Ollama Dry-Run (`multi_teacher.py`):** Added live per-task progress flushing and caught `critique` JSON truncation at `max_tokens=900` → bumped `critique` `max_tokens=2000` (`cv_tailor=1200`), then verified live resume end-to-end on local `qwen3.5:9b` (**€0.00**): **8 passing SFT rows across all 5 task types** (`2 triage`, `2 writer`, `1 repair`, `1 critique`, `2 cv_tailor`), **1 substantive ORPO pair captured** (`UNSUPPORTED_SKILL` caught & repaired), and **6 tasks skipped cleanly on resume**.
+
+### Verification Snapshot (End of Week 7 — Ready for €0.35 OpenRouter Pilot)
+- **`pytest -v`:** **79 / 79 passed** (including Week-7 `tests/test_week7_data_pipeline.py` covering guaranteed `finally:` § 44b purge, 300-persona quotas/anti-leakage, 600-JD stratification/5-gram anti-leakage, license guardrail, budget cap breaker, ORPO pair capture, resume, and empty `data/raw/` invariant).
+- **`ruff check src data_pipeline eval tests app`:** **All checks passed (0 errors).**

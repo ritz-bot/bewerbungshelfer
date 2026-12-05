@@ -1,4 +1,4 @@
-"""Pure, testable UI helpers for the Bewerbungshelfer Streamlit application."""
+"""Pure, testable UI helpers for the Bewerbungshelfer Streamlit Studio."""
 
 from __future__ import annotations
 
@@ -6,8 +6,10 @@ import html
 import re
 from pathlib import Path
 
+import pymupdf
+
 from bewerbung.checks.entity_grounding import GroundingReport
-from bewerbung.parsing.schemas import CandidateProfile, FitReport
+from bewerbung.parsing.schemas import CandidateProfile, FitReport, GateIssue
 
 SAMPLE_DE_JD = """\
 Werkstudent Machine Learning & Backend Engineering (m/w/d)
@@ -44,13 +46,23 @@ Max Mustermann
 """
 
 
+def render_pdf_preview_png(pdf_bytes: bytes, *, dpi: int = 150) -> bytes:
+    """Render page 1 of a compiled DIN 5008 PDF to crisp PNG bytes for live UI preview."""
+    doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+    try:
+        if len(doc) == 0:
+            return b""
+        return bytes(doc[0].get_pixmap(dpi=dpi).tobytes("png"))
+    finally:
+        doc.close()
+
+
 def highlight_grounding_html(text: str, report: GroundingReport) -> str:
     """Render HTML-safe letter text with red highlights on flagged partial-grounding claims."""
     escaped = html.escape(text)
     if not report.unsupported_claims:
         return escaped.replace("\n", "<br>")
 
-    # Collect unique literal claim substrings sorted longest-first to avoid nested tags.
     terms = sorted(
         {c.claim.strip() for c in report.unsupported_claims if c.claim.strip()},
         key=len,
@@ -68,12 +80,61 @@ def highlight_grounding_html(text: str, report: GroundingReport) -> str:
         val = match.group(0)
         return (
             '<mark style="background-color:#FEE2E2;color:#991B1B;'
-            'padding:1px 4px;border-radius:3px;font-weight:600;">'
+            'padding:1px 5px;border-radius:4px;font-weight:600;'
+            'border-bottom:2px solid #EF4444;">'
             f"{val}</mark>"
         )
 
-    highlighted = pattern.sub(_wrap, escaped)
-    return highlighted.replace("\n", "<br>")
+    return pattern.sub(_wrap, escaped).replace("\n", "<br>")
+
+
+def highlight_linter_html(text: str, issues: list[GateIssue]) -> str:
+    """Highlight exact character-span linter issues inline with XSS-safe HTML marks."""
+    spans: list[tuple[int, int, str, str]] = []
+    text_len = len(text)
+    for issue in issues:
+        if issue.span is None:
+            continue
+        start, end = issue.span
+        if 0 <= start < end <= text_len:
+            spans.append((start, end, issue.severity, f"[{issue.code}] {issue.message}"))
+
+    if not spans:
+        return html.escape(text).replace("\n", "<br>")
+
+    spans.sort(key=lambda s: (s[0], -(s[1] - s[0])))
+    out: list[str] = []
+    cursor = 0
+    for start, end, severity, title in spans:
+        if start < cursor:
+            continue
+        out.append(html.escape(text[cursor:start]))
+        snippet = html.escape(text[start:end])
+        safe_title = html.escape(title, quote=True)
+        if severity == "error":
+            style = (
+                "background-color:#FEE2E2;color:#991B1B;padding:1px 4px;"
+                "border-radius:4px;border-bottom:2px solid #DC2626;font-weight:600;"
+            )
+        else:
+            style = (
+                "background-color:#FEF3C7;color:#92400E;padding:1px 4px;"
+                "border-radius:4px;border-bottom:2px solid #D97706;font-weight:600;"
+            )
+        out.append(f'<mark title="{safe_title}" style="{style}">{snippet}</mark>')
+        cursor = end
+
+    out.append(html.escape(text[cursor:]))
+    return "".join(out).replace("\n", "<br>")
+
+
+def compute_match_summary(fit_report: FitReport) -> dict[str, int]:
+    """Count matched / partial / gap requirements for visual summary metrics."""
+    counts = {"matched": 0, "partial": 0, "gap": 0, "total": len(fit_report.evidence_map)}
+    for ev in fit_report.evidence_map:
+        if ev.status in counts:
+            counts[ev.status] += 1
+    return counts
 
 
 def build_presend_checklist(

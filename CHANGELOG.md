@@ -8,7 +8,8 @@ All notable changes to **Bewerbungshelfer** are documented in this file.
 - Added real-time token streaming (`LLMClient.complete_stream`, `stream_writer`), on-demand German→English verification translation (`translate_letter_to_english`), and shared `finalize_letter_with_gate()` helper.
 - Built 3-tab Streamlit UI (`app/streamlit_app.py`, `app/ui_helpers.py`): Local Ollama vs BYOK Privacy selector, ATS CV PDF Parse Preview + plain-text fallback, Modified Bavarian Grade Calculator, Job Fit & Triage with toggleable focus checkpoints, live streamed Anschreiben Studio with red partial-grounding highlights, 1-page DIN 5008 PDF download, 0-LLM edit/re-compile, and 0-LLM `Bewerbungs-Check` linter.
 - Added GitHub CI workflow (`.github/workflows/ci.yml`: `ruff`, `pytest`, + `LanguageTool` Docker smoke check), issue templates (`beta-feedback.yml`, `kb-correction.yml`), `PRIVACY.md`, `CONTRIBUTING.md`, `requirements-hf.txt`, and `docs/HF_SPACE_DEPLOY.md`.
-- Added Week-4 unit & headless Streamlit `AppTest` suite (`tests/test_week4_ui_and_stream.py`) → **61 / 61 `pytest` passing**, **0 `ruff` errors**.
+- Redesigned Streamlit UI with `.streamlit/config.toml` German editorial theme, live Hero status bar, decluttered sidebar, 2-column Profile + Job Fit workspace, **live side-by-side 1-page DIN 5008 A4 PDF preview** (`render_pdf_preview_png`), and split-screen `Bewerbungs-Check` with inline XSS-safe issue highlighting (`highlight_linter_html`).
+- Added Week-4 unit & headless Streamlit `AppTest` suite (`tests/test_week4_ui_and_stream.py`) → **62 / 62 `pytest` passing**, **0 `ruff` errors**.
 
 ### Week 3 (Phase 1c — Frozen Eval Suite, Architecture Doc & KB Expansion)
 - Tagged Weeks 0–2 as **`v0.1.0-alpha`** (`cbed6e5`).

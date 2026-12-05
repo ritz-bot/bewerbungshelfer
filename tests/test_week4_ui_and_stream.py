@@ -10,15 +10,19 @@ from streamlit.testing.v1 import AppTest
 from app.ui_helpers import (
     SAMPLE_FLAWED_LETTER,
     build_presend_checklist,
+    compute_match_summary,
     highlight_grounding_html,
+    highlight_linter_html,
     load_starter_persona_choices,
+    render_pdf_preview_png,
 )
 from bewerbung.checks.entity_grounding import check_entity_grounding
 from bewerbung.checks.linter import lint_letter
 from bewerbung.llm.client import LLMClient, LLMConfig
 from bewerbung.parsing.cv_parser import load_structured_profile
-from bewerbung.parsing.schemas import FitReport, ParsedJD
+from bewerbung.parsing.schemas import EvidenceMapping, FitReport, ParsedJD
 from bewerbung.pipeline.writer import stream_writer, translate_letter_to_english
+from bewerbung.render.compiler import compile_anschreiben_pdf
 
 
 class _StreamOpenAI:
@@ -132,6 +136,37 @@ def test_ui_helpers_checklist_and_starter_personas() -> None:
         "OUTDATED_LAW_120_240",
     }
     assert expected_codes <= codes
+
+
+def test_render_pdf_preview_png_and_inline_linter_highlights() -> None:
+    profile = load_structured_profile(Path("eval/bakeoff/starter_personas.yaml"))
+    jd = ParsedJD(company="PfalzData GmbH", role_title="Werkstudent AI", location="Kaiserslautern")
+    compiled = compile_anschreiben_pdf(
+        profile=profile,
+        parsed_jd=jd,
+        letter_body="die Stelle passt sehr gut zu meinem Informatikstudium.",
+    )
+    png = render_pdf_preview_png(compiled.pdf_bytes, dpi=100)
+    assert png.startswith(b"\x89PNG\r\n\x1a\n")
+    assert len(png) > 5000
+
+    xss_draft = "<script>x()</script>\n" + SAMPLE_FLAWED_LETTER
+    res = lint_letter(xss_draft, language="de", tone="sie", is_body_only=False)
+    annotated = highlight_linter_html(xss_draft, res.issues)
+    assert "<script>" not in annotated
+    assert "&lt;script&gt;" in annotated
+    assert "<mark " in annotated
+    assert "Mit freundlichen Grüßen,</mark>" in annotated
+
+    fit = FitReport(
+        parsed_jd=jd,
+        evidence_map=[
+            EvidenceMapping(requirement="Python", status="matched"),
+            EvidenceMapping(requirement="Docker", status="partial"),
+            EvidenceMapping(requirement="Kubernetes", status="gap"),
+        ],
+    )
+    assert compute_match_summary(fit) == {"matched": 1, "partial": 1, "gap": 1, "total": 3}
 
 
 def test_streamlit_app_boots_cleanly_in_headless_apptest() -> None:

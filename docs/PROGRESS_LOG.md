@@ -152,5 +152,7 @@ A factual, chronological log of everything built, measured, debugged, and locked
 - **Bug Caught by Headless `AppTest` (`tests/test_week4_ui_and_stream.py`):** Caught symbol mismatch (`COUNTRY_PRESETS` vs `GRADE_PRESETS`) on Streamlit boot and fixed immediately.
 
 ### Verification Snapshot (End of Week 4)
-- **`pytest -v`:** **61 / 61 passed** in 1.80s (including headless Streamlit `AppTest` boot verification, streaming channel tests, and XSS-safe grounding highlight tests).
+- **Editorial UI Studio Redesign (`.streamlit/config.toml`, `app/streamlit_app.py`, `app/ui_helpers.py`):**
+  - Added Navy/Slate German editorial theme, live Hero Status Bar (Privacy + Active Profile + Target Role pills), decluttered sidebar (Settings + Bavarian Grade Converter only), 2-column Profile & Job Fit workspace, **Live Side-by-Side 1-Page DIN 5008 A4 Paper Preview** (`pymupdf` 150-DPI PNG render updating live in <100 ms on edit/re-compile), and split-screen `Bewerbungs-Check` with inline XSS-safe issue highlighting (`highlight_linter_html`).
+- **`pytest -v`:** **62 / 62 passed** in 2.76s (including headless Streamlit `AppTest` boot verification, PDF-to-PNG preview check, streaming channel tests, and XSS-safe grounding & linter highlight tests).
 - **`ruff check src data_pipeline eval tests app`:** **All checks passed (0 errors).**

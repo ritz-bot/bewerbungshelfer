@@ -1,18 +1,17 @@
-"""Bewerbungshelfer — Local-First German Tech Job-Application Assistant (Streamlit UI).
+"""Bewerbungshelfer — Modern German Editorial Studio (Local-First Streamlit UI).
 
-3 Tabs + 2 Zero-LLM Sidebar Widgets:
-- Sidebar: Local Ollama vs BYOK Endpoint selector (explicit privacy notice), ATS CV PDF Parse
-  Preview + editable cached profile (+ plain-text fallback), Modified Bavarian Grade Calculator.
-- Tab 1: Job Fit & Triage (0-LLM instant pre-scan + Call 1 Fit Report & focus checkboxes).
-- Tab 2: Anschreiben Studio (live streamed <letter>, collapsible <plan>, partial local grounding
-  highlights, 1-page DIN 5008 PDF download, instant 0-LLM re-compile, ATS plain-text copy,
-  on-demand English translation, pre-send checklist).
-- Tab 3: Bewerbungs-Check (0-LLM instant German/English norms, cliché & outdated-law linter).
+Layout:
+- Clean Top Hero Bar with live privacy, profile, and target-role status pills.
+- Decluttered Sidebar: LLM Backend/Privacy toggle, LanguageTool mode, Bavarian Grade Calculator.
+- Tab 1 (Profile & Job Fit): 2-column workspace (CV Upload/ATS Check | JD Paste & Fit Triage).
+- Tab 2 (Anschreiben Studio): Live 2-column studio (Left: stream/audit/edit | Right: live A4 PDF).
+- Tab 3 (Bewerbungs-Check): Split-screen 0-LLM instant linter with inline issue highlights.
 """
 
 from __future__ import annotations
 
 import hashlib
+import html
 import sys
 import tempfile
 import time
@@ -31,8 +30,11 @@ from app.ui_helpers import (
     SAMPLE_DE_JD,
     SAMPLE_FLAWED_LETTER,
     build_presend_checklist,
+    compute_match_summary,
     highlight_grounding_html,
+    highlight_linter_html,
     load_starter_persona_choices,
+    render_pdf_preview_png,
 )
 from bewerbung import __version__
 from bewerbung.checks.blockers import (
@@ -62,11 +64,120 @@ from bewerbung.render.compiler import compile_anschreiben_pdf
 from bewerbung.utils.grade_conversion import GRADE_PRESETS, convert_bavarian_grade
 
 st.set_page_config(
-    page_title="Bewerbungshelfer — German Tech Application Assistant",
+    page_title="Bewerbungshelfer — German Tech Application Studio",
     page_icon="📄",
     layout="wide",
     initial_sidebar_state="expanded",
 )
+
+_STUDIO_CSS = """
+<style>
+  .block-container {
+    padding-top: 1.4rem;
+    padding-bottom: 2.5rem;
+    max-width: 1380px;
+  }
+  .bh-hero {
+    background: linear-gradient(135deg, #0F2540 0%, #1E3A5F 60%, #274C77 100%);
+    color: #F8FAFC;
+    padding: 1.25rem 1.6rem;
+    border-radius: 14px;
+    margin-bottom: 1.1rem;
+    box-shadow: 0 8px 24px rgba(15, 37, 64, 0.14);
+  }
+  .bh-hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .bh-hero h1 {
+    margin: 0;
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #FFFFFF;
+  }
+  .bh-hero-sub {
+    margin: 0.25rem 0 0 0;
+    font-size: 0.9rem;
+    color: #CBD5E1;
+  }
+  .bh-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.75rem;
+  }
+  .bh-pill {
+    display: inline-block;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .bh-pill-local { background: #DCFCE7; color: #166534; }
+  .bh-pill-byok  { background: #FEF3C7; color: #92400E; }
+  .bh-pill-info {
+    background: rgba(255,255,255,0.14);
+    color: #F1F5F9;
+    border: 1px solid rgba(255,255,255,0.22);
+  }
+  .bh-pill-green { background: #DCFCE7; color: #166534; border: 1px solid #BBF7D0; }
+  .bh-pill-amber { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+  .bh-pill-red   { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
+  .bh-pill-slate { background: #F1F5F9; color: #334155; border: 1px solid #E2E8F0; }
+
+  .bh-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 1.15rem 1.25rem;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    margin-bottom: 0.9rem;
+  }
+  .bh-card-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #1E3A5F;
+    margin: 0 0 0.55rem 0;
+  }
+  .bh-doc-canvas {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    padding: 1.25rem 1.35rem;
+    color: #0F172A;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
+  }
+  .bh-paper-caption {
+    font-size: 0.78rem;
+    color: #64748B;
+    text-align: center;
+    margin-top: 0.45rem;
+  }
+  .bh-skill-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.45rem;
+  }
+  div[data-testid="stImage"] img {
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
+  }
+  div[data-testid="stTabs"] button[role="tab"] {
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 0.6rem 1.1rem;
+  }
+</style>
+"""
 
 
 def _init_session_state() -> None:
@@ -80,51 +191,106 @@ def _init_session_state() -> None:
         "app_package": None,
         "en_translation": "",
         "check_draft": "",
+        "studio_view": "Fact-Check Audit",
     }
     for key, val in defaults.items():
         if key not in st.session_state:
             st.session_state[key] = val
 
 
-def _build_sidebar() -> tuple[LLMClient | None, LTMode, bool]:
-    """Render Backend Selector, CV Upload/ATS Preview, and Bavarian Grade Calculator."""
-    st.sidebar.title("📄 Bewerbungshelfer")
-    st.sidebar.caption(f"v{__version__} · Open-source · Apache-2.0 / CC-BY-4.0")
+def _pill(label: str, variant: str = "slate") -> str:
+    return f'<span class="bh-pill bh-pill-{variant}">{html.escape(label)}</span>'
 
-    # 1. Privacy-First Backend Selector
-    st.sidebar.subheader("1. LLM Backend & Privacy")
+
+def _render_hero_header(backend_label: str, is_local: bool, is_external: bool) -> None:
+    profile: CandidateProfile | None = st.session_state.get("profile")
+    fit_report: FitReport | None = st.session_state.get("fit_report")
+
+    if is_local:
+        privacy_pill = _pill(f"🔒 100% Local · {backend_label}", "local")
+    elif is_external:
+        privacy_pill = _pill(f"☁️ External BYOK · {backend_label}", "byok")
+    else:
+        privacy_pill = _pill("⚡ 0-LLM Offline Mode", "local")
+
+    profile_pill = (
+        _pill(
+            f"👤 {profile.full_name} · {profile.city} · DE {profile.german_level} · "
+            f"{profile.permit_type}",
+            "info",
+        )
+        if profile is not None
+        else _pill("👤 No CV loaded yet", "info")
+    )
+
+    if fit_report is not None:
+        jd = fit_report.parsed_jd
+        target_pill = _pill(
+            f"🎯 {jd.company} · {jd.role_type} · {fit_report.overall_fit.upper()} FIT",
+            "info",
+        )
+    else:
+        target_pill = _pill("🎯 Paste a JD in Tab 1 to start", "info")
+
+    st.markdown(
+        f"""
+        <div class="bh-hero">
+          <div class="bh-hero-top">
+            <div>
+              <h1>📄 Bewerbungshelfer Studio</h1>
+              <p class="bh-hero-sub">
+                Local-first DIN 5008 German applications · Werkstudent · Praktikum · HiWi · Junior
+              </p>
+            </div>
+            <div>{_pill(f"v{__version__} · Apache-2.0", "info")}</div>
+          </div>
+          <div class="bh-pills">{privacy_pill}{profile_pill}{target_pill}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def _build_sidebar() -> tuple[LLMClient | None, LTMode, str, bool, bool]:
+    """Decluttered sidebar: only Settings (Privacy/LLM, LanguageTool) & Grade Calculator."""
+    st.sidebar.markdown("### ⚙️ Studio Settings")
+
     backend_mode = st.sidebar.radio(
         "Inference Mode",
         ["Local Ollama (Private)", "External BYOK API", "0-LLM Tools Only"],
         index=0,
-        help="Use Local Ollama on your own laptop, or supply your own OpenAI-compatible API key.",
     )
 
     llm_client: LLMClient | None = None
+    backend_label = "Offline"
+    is_local = False
     is_external = False
 
     if backend_mode == "Local Ollama (Private)":
-        st.sidebar.success("100% Local & Private — your CV and JDs stay on this machine.")
+        is_local = True
         base_url = st.sidebar.text_input("Ollama URL", value="http://localhost:11434/v1")
         model_choice = st.sidebar.selectbox(
-            "Local Model",
+            "Model",
             ["qwen3.5:9b", "qwen3.5:4b", "gemma4:e4b", "Custom..."],
             index=0,
         )
-        if model_choice == "Custom...":
-            model_name = st.sidebar.text_input("Custom Ollama model", value="qwen3.5:9b")
-        else:
-            model_name = model_choice
+        model_name = (
+            st.sidebar.text_input("Custom model", value="qwen3.5:9b")
+            if model_choice == "Custom..."
+            else model_choice
+        )
+        backend_label = model_name
         llm_client = LLMClient(LLMConfig(base_url=base_url, api_key="ollama", model=model_name))
+        st.sidebar.success("Private mode: CV & JDs stay strictly on your laptop.")
     elif backend_mode == "External BYOK API":
         is_external = True
         st.sidebar.warning(
-            "Privacy Notice: Your CV & JD will be sent to this external provider. "
-            "API keys are kept in memory only and never saved."
+            "Your CV & JD will be sent to this external provider. Keys stay in memory only."
         )
-        base_url = st.sidebar.text_input("OpenAI-Compatible Base URL", value="https://openrouter.ai/api/v1")
+        base_url = st.sidebar.text_input("Base URL", value="https://openrouter.ai/api/v1")
         api_key = st.sidebar.text_input("API Key (BYOK)", type="password", value="")
         model_name = st.sidebar.text_input("Model ID", value="qwen/qwen3.5-9b")
+        backend_label = model_name
         if api_key.strip():
             llm_client = LLMClient(
                 LLMConfig(
@@ -133,38 +299,71 @@ def _build_sidebar() -> tuple[LLMClient | None, LTMode, bool]:
                     model=model_name.strip(),
                 )
             )
-        else:
-            st.sidebar.info(
-                "Enter your API key above to enable AI tabs (0-LLM tools work without a key)."
-            )
     else:
         st.sidebar.info(
-            "0-LLM Mode: ATS CV Check, Grade Calculator, & Bewerbungs-Check work offline."
+            "0-LLM Mode: ATS CV Check, Grade Calculator & Bewerbungs-Check work offline."
         )
 
     lt_mode: LTMode = st.sidebar.selectbox(
-        "LanguageTool Grammar Check",
+        "LanguageTool Grammar",
         ["off", "docker", "public_api"],
         index=0,
-        help="off = private default; docker = localhost:8010; public_api = sends text externally.",
+        help="off = private default; docker = localhost:8010; public_api = external API.",
     )
     if lt_mode == "public_api":
-        st.sidebar.warning("LanguageTool public API sends your draft text to api.languagetool.org.")
+        st.sidebar.warning("Public API sends draft text to api.languagetool.org.")
 
     st.sidebar.divider()
 
-    # 2. CV Upload, ATS Parse Preview & Profile Loader (0-LLM instant check + optional Call 0)
-    st.sidebar.subheader("2. Candidate CV & ATS Check")
-    cv_source = st.sidebar.radio(
-        "Profile Source",
-        ["Upload CV (PDF/YAML/JSON)", "Paste CV Text", "Demo Starter Persona"],
+    # Compact 0-LLM Modified Bavarian Grade Calculator
+    st.sidebar.markdown("### 🎓 Bavarian Grade Converter")
+    presets_by_label = {p.label: p for p in GRADE_PRESETS}
+    preset_key = st.sidebar.selectbox(
+        "System Preset",
+        ["Custom (manual N_min & N_max)", *presets_by_label.keys()],
         index=0,
+    )
+    if preset_key in presets_by_label:
+        p_info = presets_by_label[preset_key]
+        default_max = float(p_info.n_max)
+        default_min = float(p_info.n_min_suggestion)
+        st.sidebar.caption(p_info.note)
+    else:
+        default_max = 10.0
+        default_min = 5.0
+
+    c_a, c_b = st.sidebar.columns(2)
+    n_max = c_a.number_input("Best (N_max)", value=default_max, step=0.1)
+    n_min = c_b.number_input("Pass (N_min)", value=default_min, step=0.1)
+    score = st.sidebar.number_input("Your Score (N_d)", value=min(8.0, n_max), step=0.1)
+    try:
+        g_res = convert_bavarian_grade(score, n_max=n_max, n_min=n_min)
+        st.sidebar.metric(
+            "German Grade (approx.)",
+            f"{g_res.german_formatted} · {g_res.classification_de}",
+        )
+        st.sidebar.caption(g_res.disclaimer)
+    except ValueError as exc:
+        st.sidebar.error(str(exc))
+
+    return llm_client, lt_mode, backend_label, is_local, is_external
+
+
+def _render_cv_panel(llm_client: LLMClient | None) -> None:
+    st.markdown(
+        '<div class="bh-card-title">Step 1 · Candidate CV & ATS Check</div>',
+        unsafe_allow_html=True,
+    )
+    cv_mode = st.segmented_control(
+        "CV Source",
+        ["Upload File", "Paste Text", "Demo Persona"],
+        default="Upload File",
         label_visibility="collapsed",
     )
 
-    if cv_source == "Upload CV (PDF/YAML/JSON)":
-        uploaded = st.sidebar.file_uploader(
-            "Upload CV PDF or structured profile",
+    if cv_mode == "Upload File" or cv_mode is None:
+        uploaded = st.file_uploader(
+            "Drop your CV PDF, YAML, or JSON",
             type=["pdf", "yaml", "yml", "json"],
         )
         if uploaded is not None:
@@ -178,250 +377,267 @@ def _build_sidebar() -> tuple[LLMClient | None, LTMode, bool]:
                     profile = load_structured_profile(tmp_path)
                     st.session_state["profile"] = profile
                     st.session_state["cv_extraction"] = None
-                    st.sidebar.success(f"Loaded structured profile: {profile.full_name}")
+                    st.success(f"Loaded structured profile: **{profile.full_name}**")
                 except Exception as exc:
-                    st.sidebar.error(f"Invalid structured profile: {exc}")
+                    st.error(f"Invalid profile file: {exc}")
             else:
                 ext = extract_cv_text(tmp_path)
                 st.session_state["cv_extraction"] = ext
-                if ext.ats_ok:
-                    st.sidebar.success(
-                        f"ATS Check: OK ({ext.page_count}p · {ext.char_count} chars)"
-                    )
-                else:
-                    st.sidebar.warning(
-                        f"ATS Warnings ({ext.page_count}p · {ext.char_count} chars)"
-                    )
-                    for warn in ext.ats_warnings:
-                        st.sidebar.caption(f"• {warn}")
-                with st.sidebar.expander("ATS Extracted Text Preview"):
-                    st.text(ext.raw_text[:1500])
+                badge = (
+                    _pill(f"ATS OK · {ext.page_count}p · {ext.char_count} chars", "green")
+                    if ext.ats_ok
+                    else _pill(f"ATS Warnings · {ext.page_count}p", "amber")
+                )
+                st.markdown(badge, unsafe_allow_html=True)
+                for w in ext.ats_warnings:
+                    st.warning(w)
+                with st.expander("Preview ATS Extracted Text & PDF Links"):
+                    st.text(ext.raw_text[:2000])
 
-                if st.sidebar.button(
-                    "Parse CV to Profile (Call 0 · cached)", use_container_width=True
+                if st.button(
+                    "Extract Verified Profile (Call 0 · SHA-256 Cached)",
+                    type="primary",
+                    use_container_width=True,
                 ):
                     if llm_client is None:
-                        st.sidebar.error("Configure Local Ollama or BYOK API key first.")
+                        st.error("Select Local Ollama or enter a BYOK API key in the sidebar.")
                     else:
-                        with st.spinner("Parsing CV into verified CandidateProfile JSON..."):
+                        with st.spinner("Parsing CV PDF into CandidateProfile JSON..."):
                             try:
                                 profile, _, from_cache = parse_cv_to_profile(tmp_path, llm_client)
                                 st.session_state["profile"] = profile
-                                tag = "from SHA-256 cache" if from_cache else "via Call 0"
-                                st.sidebar.success(f"Parsed {profile.full_name} ({tag})")
+                                tag = "instant SHA-256 cache" if from_cache else "Call 0"
+                                st.success(f"Profile ready: **{profile.full_name}** ({tag})")
+                                st.rerun()
                             except Exception as exc:
-                                st.sidebar.error(f"CV parse failed: {exc}")
+                                st.error(f"CV parse failed: {exc}")
 
-    elif cv_source == "Paste CV Text":
-        pasted_cv = st.sidebar.text_area("Paste plain CV text", height=120)
-        if pasted_cv.strip() and st.sidebar.button(
-            "Parse Pasted CV (Call 0)", use_container_width=True
+    elif cv_mode == "Paste Text":
+        pasted = st.text_area("Paste plain-text CV", height=160, placeholder="Education, skills...")
+        if st.button(
+            "Parse Pasted CV (Call 0)",
+            type="primary",
+            disabled=not pasted.strip(),
+            use_container_width=True,
         ):
             if llm_client is None:
-                st.sidebar.error("Configure Local Ollama or BYOK API key first.")
+                st.error("Select Local Ollama or BYOK API key first.")
             else:
                 with tempfile.NamedTemporaryFile(
                     "w", delete=False, suffix=".txt", encoding="utf-8"
                 ) as tmp:
-                    tmp.write(pasted_cv)
+                    tmp.write(pasted)
                     tmp_path = Path(tmp.name)
-                with st.spinner("Parsing pasted CV text..."):
+                with st.spinner("Parsing pasted CV..."):
                     try:
                         profile, ext, _ = parse_cv_to_profile(tmp_path, llm_client)
                         st.session_state["profile"] = profile
                         st.session_state["cv_extraction"] = ext
-                        st.sidebar.success(f"Parsed {profile.full_name}")
+                        st.rerun()
                     except Exception as exc:
-                        st.sidebar.error(f"Parse failed: {exc}")
+                        st.error(f"Parse failed: {exc}")
 
     else:
         starters = load_starter_persona_choices()
         if starters:
-            choice = st.sidebar.selectbox("Choose demo persona", list(starters.keys()))
-            if st.sidebar.button("Load Demo Persona", use_container_width=True):
+            choice = st.selectbox("Built-in Demo Persona", list(starters.keys()))
+            if st.button("Load Demo Persona", type="primary", use_container_width=True):
                 st.session_state["profile"] = starters[choice]
                 st.session_state["cv_extraction"] = None
-                st.sidebar.success(f"Loaded {starters[choice].full_name}")
+                st.rerun()
 
-    # Show active profile summary + editable JSON verifier
-    active_profile: CandidateProfile | None = st.session_state.get("profile")
-    if active_profile is not None:
-        st.sidebar.caption(
-            f"**Active:** {active_profile.full_name} · {active_profile.city} · "
-            f"DE={active_profile.german_level} · EN={active_profile.english_level} · "
-            f"`{active_profile.permit_type}`"
+    # Active Profile Card
+    profile: CandidateProfile | None = st.session_state.get("profile")
+    if profile is not None:
+        skills_html = "".join(_pill(s, "slate") for s in profile.skills[:12])
+        de_variant = "amber" if profile.german_level in {"A1", "A2"} else "green"
+        st.markdown(
+            f"""
+            <div class="bh-card">
+              <div class="bh-card-title">✅ Active Profile: {html.escape(profile.full_name)}</div>
+              <div>
+                {_pill(profile.city, "slate")}
+                {_pill(f"DE: {profile.german_level}", de_variant)}
+                {_pill(f"EN: {profile.english_level}", "green")}
+                {_pill(profile.permit_type, "slate")}
+              </div>
+              <div class="bh-skill-wrap">{skills_html}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
         )
-        with st.sidebar.expander("Verify / Edit Profile JSON"):
-            edited_json = st.text_area(
-                "CandidateProfile JSON (single source of truth)",
-                value=active_profile.model_dump_json(indent=2),
-                height=240,
+        with st.expander("Inspect / Edit Verified Profile JSON"):
+            edited = st.text_area(
+                "Single source of truth for fact grounding",
+                value=profile.model_dump_json(indent=2),
+                height=220,
                 key="profile_json_editor",
             )
-            if st.button("Save Edited Profile"):
+            if st.button("Save Profile Edits"):
                 try:
-                    st.session_state["profile"] = CandidateProfile.model_validate_json(edited_json)
+                    st.session_state["profile"] = CandidateProfile.model_validate_json(edited)
                     st.success("Profile updated.")
+                    st.rerun()
                 except Exception as exc:
-                    st.error(f"Schema error: {exc}")
-
-    st.sidebar.divider()
-
-    # 3. Zero-LLM Modified Bavarian Grade Calculator
-    with st.sidebar.expander("3. Bavarian Grade Calculator (0-LLM)"):
-        presets_by_label = {p.label: p for p in GRADE_PRESETS}
-        preset_names = ["Custom (enter N_min & N_max)", *presets_by_label.keys()]
-        preset_key = st.selectbox("Grading System Preset", preset_names, index=0)
-        if preset_key in presets_by_label:
-            p_info = presets_by_label[preset_key]
-            default_max = float(p_info.n_max)
-            default_min = float(p_info.n_min_suggestion)
-            st.caption(p_info.note)
-        else:
-            default_max = 10.0
-            default_min = 5.0
-
-        col_a, col_b = st.columns(2)
-        n_max = col_a.number_input("Best grade (N_max)", value=default_max, step=0.1)
-        n_min = col_b.number_input(
-            "Min passing (N_min)",
-            value=default_min,
-            step=0.1,
-            help="Check your transcript back page — N_min strongly changes the German grade!",
-        )
-        score = st.number_input("Your grade (N_d)", value=min(8.0, n_max), step=0.1)
-        try:
-            g_res = convert_bavarian_grade(score, n_max=n_max, n_min=n_min)
-            st.metric(
-                "Approx. German Grade",
-                f"{g_res.german_formatted} ({g_res.classification_de})",
-            )
-            st.caption(g_res.disclaimer)
-        except ValueError as exc:
-            st.error(str(exc))
-
-    return llm_client, lt_mode, is_external
+                    st.error(f"Validation error: {exc}")
 
 
-def _render_tab_triage(llm_client: LLMClient | None) -> None:
-    st.header("Tab 1 — Job Fit & Hard-Blocker Triage")
-    st.caption(
-        "Paste any German or English tech posting. Deterministic rules run instantly; "
-        "Call 1 maps requirements to verified CV evidence before you write."
+def _render_triage_panel(llm_client: LLMClient | None) -> None:
+    top_l, top_r = st.columns([3, 1.3])
+    top_l.markdown(
+        '<div class="bh-card-title">Step 2 · Job Posting & Fit Triage</div>',
+        unsafe_allow_html=True,
     )
-
-    col_btn1, col_btn2 = st.columns([1, 4])
-    if col_btn1.button("Load Sample KL JD"):
+    if top_r.button("Load Sample KL JD", use_container_width=True):
         st.session_state["jd_text"] = SAMPLE_DE_JD
+        st.rerun()
 
     jd_text = st.text_area(
-        "Job Description (DE or EN)",
+        "Job Description (German or English)",
         value=st.session_state.get("jd_text", ""),
-        height=230,
-        placeholder="Paste the full German or English job posting here...",
+        height=200,
+        placeholder="Paste the complete German or English tech job description...",
+        label_visibility="collapsed",
     )
     st.session_state["jd_text"] = jd_text
 
-    active_profile: CandidateProfile | None = st.session_state.get("profile")
+    profile: CandidateProfile | None = st.session_state.get("profile")
 
-    # Instant 0-LLM Pre-Scan Strip
+    # Instant 0-LLM Pre-Scan Pills
     if jd_text.strip():
         det_lang = detect_language(jd_text)
         det_tone = detect_tone(jd_text, det_lang)
         det_photo = detect_photo_forbidden(jd_text)
-        c1, c2, c3, c4 = st.columns(4)
-        c1.metric("Detected Language", det_lang.upper())
-        c2.metric("Detected Register", det_tone)
-        c3.metric("Photo Policy", "NO PHOTO" if det_photo else "Optional (AGG)")
-        if active_profile is not None:
-            det_blockers = scan_hard_blockers(jd_text, active_profile)
-            c4.metric("Instant Blockers", str(len(det_blockers)))
-            for b in det_blockers:
+        photo_label = "NO PHOTO REQUIRED" if det_photo else "Photo Optional (AGG)"
+        photo_var = "amber" if det_photo else "slate"
+        pills = [
+            _pill(f"Lang: {det_lang.upper()}", "slate"),
+            _pill(f"Tone: {det_tone}", "slate"),
+            _pill(photo_label, photo_var),
+        ]
+        if profile is not None:
+            det_blockers = scan_hard_blockers(jd_text, profile)
+            if det_blockers:
+                pills.append(_pill(f"{len(det_blockers)} Blocker/Warning(s)", "red"))
+            else:
+                pills.append(_pill("0 Instant Blockers", "green"))
+        st.markdown(f'<div class="bh-pills">{"".join(pills)}</div>', unsafe_allow_html=True)
+        if profile is not None:
+            for b in scan_hard_blockers(jd_text, profile):
                 if b.severity == "hard":
                     st.error(f"**[{b.code}]** {b.message}")
                 else:
                     st.warning(f"**[{b.code}]** {b.message}")
-        else:
-            c4.metric("Instant Blockers", "Load CV →")
 
-    if st.button("Run Full Fit & Triage (Call 1)", type="primary", disabled=not jd_text.strip()):
-        if active_profile is None:
-            st.error(
-                "Load or parse your CV profile in the sidebar first (or click 'Load Demo Persona')."
-            )
+    st.markdown("")
+    if st.button(
+        "Analyze Fit & Match Evidence (Call 1)",
+        type="primary",
+        disabled=not jd_text.strip(),
+        use_container_width=True,
+    ):
+        if profile is None:
+            st.error("Load or extract your CV profile in Step 1 first.")
         elif llm_client is None:
             st.error("Select Local Ollama or enter a BYOK API key in the sidebar.")
         else:
             with st.spinner("Running Call 1 (structured JD parsing & requirement matching)..."):
                 try:
-                    fit_report, resp = run_triage(jd_text, active_profile, llm_client)
+                    fit_report, resp = run_triage(jd_text, profile, llm_client)
                     st.session_state["fit_report"] = fit_report
                     st.session_state["app_package"] = None
                     st.session_state["en_translation"] = ""
-                    st.success(f"Triage complete in {resp.latency_s:.1f}s ({resp.model}).")
+                    st.success(f"Fit report ready in {resp.latency_s:.1f}s.")
+                    st.rerun()
                 except Exception as exc:
                     st.error(f"Triage failed: {exc}")
 
     fit_report: FitReport | None = st.session_state.get("fit_report")
-    if fit_report is not None:
-        jd = fit_report.parsed_jd
-        st.divider()
-        st.subheader(f"{jd.role_title} @ {jd.company}")
-        m1, m2, m3, m4 = st.columns(4)
-        m1.metric("Overall Fit", fit_report.overall_fit.upper())
-        m2.metric("Recommendation", fit_report.recommended_action)
-        m3.metric("Role Type", jd.role_type)
-        m4.metric("Location / Mode", f"{jd.location or 'n/a'} ({jd.work_mode})")
-
-        if jd.hard_blockers:
-            st.markdown("#### Hard Blockers & Warnings")
-            for b in jd.hard_blockers:
-                if b.severity == "hard":
-                    st.error(f"**[{b.code}]** {b.message}")
-                else:
-                    st.warning(f"**[{b.code}]** {b.message}")
-
-        st.markdown("#### Requirement → Verified Evidence Checkpoint")
-        st.caption("Select which requirements you want prioritized in Tab 2 (Anschreiben Studio):")
-        selected: list[str] = []
-        for idx, ev in enumerate(fit_report.evidence_map):
-            badge = {"matched": "🟢", "partial": "🟡", "gap": "🔴"}.get(ev.status, "⚪")
-            checked = st.checkbox(
-                f"{badge} **{ev.requirement}** — _{ev.evidence_note}_",
-                value=ev.status in {"matched", "partial"},
-                key=f"ev_chk_{idx}_{hashlib.md5(ev.requirement.encode()).hexdigest()[:6]}",
-            )
-            if checked:
-                selected.append(ev.requirement)
-        st.session_state["selected_focus"] = selected
-
-        st.session_state["user_notes"] = st.text_area(
-            "Optional Focus Notes for Tab 2 (e.g., highlight thesis, confirm relocation)",
-            value=st.session_state.get("user_notes", ""),
-            height=80,
-        )
-        st.info(
-            "Ready! Open **Tab 2 — Anschreiben Studio** to stream and compile your 1-page PDF."
-        )
-
-
-def _render_tab_studio(llm_client: LLMClient | None, lt_mode: LTMode) -> None:
-    st.header("Tab 2 — Anschreiben Studio (DIN 5008 1-Page PDF)")
-
-    active_profile: CandidateProfile | None = st.session_state.get("profile")
-    fit_report: FitReport | None = st.session_state.get("fit_report")
-
-    if active_profile is None or fit_report is None:
-        st.info("Load your CV profile in the sidebar and run **Tab 1 — Job Fit & Triage** first.")
+    if fit_report is None:
         return
 
     jd = fit_report.parsed_jd
-    target_lang, target_tone = resolve_target_language_and_tone(fit_report)
-    st.caption(
-        f"Target: **{jd.role_title}** @ **{jd.company}** | "
-        f"Language: `{target_lang}` | Register: `{target_tone}` | "
-        f"Applicant: **{active_profile.full_name}**"
+    counts = compute_match_summary(fit_report)
+    fit_variant = {
+        "strong": "green",
+        "moderate": "amber",
+        "weak": "amber",
+        "blocked": "red",
+    }.get(fit_report.overall_fit, "slate")
+
+    st.markdown(
+        f"""
+        <div class="bh-card">
+          <div class="bh-card-title">{html.escape(jd.role_title)} @ {html.escape(jd.company)}</div>
+          <div class="bh-pills">
+            {_pill(f"FIT: {fit_report.overall_fit.upper()}", fit_variant)}
+            {_pill(f"Action: {fit_report.recommended_action}", "slate")}
+            {_pill(f"Matched {counts['matched']}/{counts['total']}", "green")}
+            {_pill(f"Partial {counts['partial']}", "amber")}
+            {_pill(f"Gaps {counts['gap']}", "red" if counts["gap"] else "slate")}
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
+
+    if jd.hard_blockers:
+        for b in jd.hard_blockers:
+            if b.severity == "hard":
+                st.error(f"**[{b.code}]** {b.message}")
+            else:
+                st.warning(f"**[{b.code}]** {b.message}")
+
+    with st.expander("Focus Checkpoints & Optional Notes (feeds Tab 2)", expanded=True):
+        selected: list[str] = []
+        for idx, ev in enumerate(fit_report.evidence_map):
+            icon = {"matched": "🟢", "partial": "🟡", "gap": "🔴"}.get(ev.status, "⚪")
+            key = f"ev_{idx}_{hashlib.md5(ev.requirement.encode()).hexdigest()[:6]}"
+            if st.checkbox(
+                f"{icon} **{ev.requirement}** — _{ev.evidence_note}_",
+                value=ev.status in {"matched", "partial"},
+                key=key,
+            ):
+                selected.append(ev.requirement)
+        st.session_state["selected_focus"] = selected
+        st.session_state["user_notes"] = st.text_input(
+            "Custom note (e.g. highlight thesis, confirm Munich relocation)",
+            value=st.session_state.get("user_notes", ""),
+        )
+    st.info(
+        "Next → Open **Tab 2 · Anschreiben Studio** to generate & preview your 1-page PDF."
+    )
+
+
+def _render_tab_workspace(llm_client: LLMClient | None) -> None:
+    col_cv, col_jd = st.columns([1, 1.25], gap="large")
+    with col_cv:
+        _render_cv_panel(llm_client)
+    with col_jd:
+        _render_triage_panel(llm_client)
+
+
+def _render_tab_studio(llm_client: LLMClient | None, lt_mode: LTMode) -> None:
+    profile: CandidateProfile | None = st.session_state.get("profile")
+    fit_report: FitReport | None = st.session_state.get("fit_report")
+
+    if profile is None or fit_report is None:
+        st.markdown(
+            """
+            <div class="bh-card">
+              <div class="bh-card-title">Ready to craft your 1-page DIN 5008 Anschreiben</div>
+              <p style="margin:0;color:#475569;">
+                First load your CV (or a Demo Persona) and analyze a Job Description in
+                <strong>Tab 1 · Profile &amp; Job Fit</strong>. Then return here for live streaming
+                and real-time A4 DIN 5008 PDF preview.
+              </p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        return
+
+    target_lang, target_tone = resolve_target_language_and_tone(fit_report)
 
     focus_list: list[str] = st.session_state.get("selected_focus") or []
     extra_notes = str(st.session_state.get("user_notes") or "").strip()
@@ -431,204 +647,302 @@ def _render_tab_studio(llm_client: LLMClient | None, lt_mode: LTMode) -> None:
     if extra_notes:
         combined_notes = f"{combined_notes}\n{extra_notes}".strip()
 
-    if st.button("Generate 1-Page DIN 5008 Anschreiben (Streamed)", type="primary"):
-        if llm_client is None:
-            st.error("Configure Local Ollama or BYOK API key in the sidebar.")
-        else:
-            t0 = time.perf_counter()
-            plan_expander = st.expander(
-                "Live Model Plan & Evidence Mapping (<plan>)", expanded=False
-            )
-            plan_box = plan_expander.empty()
-            letter_box = st.empty()
-            plan_buf: list[str] = []
-            letter_buf: list[str] = []
+    left_col, right_col = st.columns([1.08, 0.92], gap="large")
 
-            def _on_event(channel: str, chunk: str) -> None:
-                if channel == "plan":
-                    plan_buf.append(chunk)
-                    plan_box.markdown("".join(plan_buf))
-                elif channel == "letter":
-                    letter_buf.append(chunk)
-                    letter_box.markdown("".join(letter_buf))
-
-            try:
-                with st.spinner("Streaming Call 2 (<plan> + <letter>)..."):
-                    plan_letter, routed_ids = stream_writer(
-                        fit_report,
-                        active_profile,
-                        llm_client,
-                        on_event=_on_event,
-                        user_notes=combined_notes,
-                    )
-                with st.spinner("Running Deterministic Gate + Typst DIN 5008 1-page compiler..."):
-                    pkg = finalize_letter_with_gate(
-                        fit_report=fit_report,
-                        plan_text=plan_letter.plan_text,
-                        raw_letter_body=plan_letter.letter_body,
-                        profile=active_profile,
-                        llm_client=llm_client,
-                        routed_kb_ids=routed_ids,
-                        lt_mode=lt_mode,
-                        started_at=t0,
-                    )
-                st.session_state["app_package"] = pkg
-                st.session_state["en_translation"] = ""
-                letter_box.empty()
-            except Exception as exc:
-                st.error(f"Generation failed: {exc}")
-
-    pkg: ApplicationPackage | None = st.session_state.get("app_package")
-    if pkg is None:
-        return
-
-    # Status metrics strip
-    st.divider()
-    c1, c2, c3, c4, c5 = st.columns(5)
-    c1.metric("Deterministic Gate", "PASS" if pkg.gate_result.passed else "REVIEW")
-    c2.metric("Body Words", str(pkg.gate_result.word_count))
-    c3.metric("PDF Pages", str(pkg.compiled_pdf.page_count))
-    c4.metric("LLM Calls", f"{pkg.llm_calls_made} (repair={pkg.repair_triggered})")
-    c5.metric("Total Time", f"{pkg.total_latency_s:.1f}s")
-
-    if pkg.gate_result.issues:
-        for issue in pkg.gate_result.issues:
-            if issue.severity == "error":
-                st.error(f"**[{issue.code}]** {issue.message}")
-            else:
-                st.warning(f"**[{issue.code}]** {issue.message}")
-
-    with st.expander("Model Plan (<plan>) & Routed KB Docs", expanded=False):
-        st.markdown(pkg.plan_text or "_No plan captured._")
-        st.caption("Routed KB docs: " + ", ".join(pkg.routed_kb_ids))
-
-    # Grounding highlighted view with explicit scope disclosure
-    st.subheader("Fact-Grounding Audit View")
-    st.caption(f"⚠️ **{PARTIAL_CHECK_DISCLAIMER}**")
-    highlighted_html = highlight_grounding_html(
-        pkg.compiled_pdf.plain_text_letter, pkg.grounding_report
-    )
-    st.markdown(
-        '<div style="border:1px solid #CBD5E1;border-radius:8px;padding:18px;'
-        'background:#FFFFFF;color:#0F172A;line-height:1.6;">'
-        f"{highlighted_html}</div>",
-        unsafe_allow_html=True,
-    )
-
-    # Download & Action Row
-    st.markdown("")
-    act1, act2, act3 = st.columns(3)
-    act1.download_button(
-        label=f"⬇️ Download 1-Page DIN 5008 PDF ({pkg.compiled_pdf.page_count}p)",
-        data=pkg.compiled_pdf.pdf_bytes,
-        file_name=pkg.compiled_pdf.filename,
-        mime="application/pdf",
-        type="primary",
-        use_container_width=True,
-    )
-    act2.download_button(
-        label="⬇️ Download Plain Text (.txt)",
-        data=pkg.compiled_pdf.plain_text_letter.encode("utf-8"),
-        file_name=f"{Path(pkg.compiled_pdf.filename).stem}.txt",
-        mime="text/plain",
-        use_container_width=True,
-    )
-    if target_lang == "de":
-        if act3.button("🌐 Translate German → English (Verify Claims)", use_container_width=True):
+    with left_col:
+        gen_clicked = st.button(
+            f"✨ Generate 1-Page DIN 5008 Letter ({target_lang.upper()} · {target_tone})",
+            type="primary",
+            use_container_width=True,
+        )
+        if gen_clicked:
             if llm_client is None:
-                st.error("Configure Local Ollama or BYOK API key to translate.")
+                st.error("Select Local Ollama or enter a BYOK API key in the sidebar.")
             else:
-                with st.spinner("Translating German Anschreiben into faithful English..."):
-                    st.session_state["en_translation"] = translate_letter_to_english(
-                        pkg.compiled_pdf.plain_text_letter, llm_client
-                    )
+                t0 = time.perf_counter()
+                plan_exp = st.expander("Live Model Plan (<plan>)", expanded=False)
+                plan_box = plan_exp.empty()
+                letter_box = st.empty()
+                plan_buf: list[str] = []
+                letter_buf: list[str] = []
 
-    if st.session_state.get("en_translation"):
-        with st.expander("English Verification Translation", expanded=True):
-            st.markdown(st.session_state["en_translation"])
+                def _on_event(channel: str, chunk: str) -> None:
+                    if channel == "plan":
+                        plan_buf.append(chunk)
+                        plan_box.markdown("".join(plan_buf))
+                    elif channel == "letter":
+                        letter_buf.append(chunk)
+                        letter_box.markdown("".join(letter_buf))
 
-    # Instant 0-LLM Edit & Re-compile to 1-Page DIN 5008 PDF
-    with st.expander("✏️ Edit Body & Instant Re-Compile DIN 5008 PDF (0 LLM, <100 ms)"):
-        edited_body = st.text_area("Letter Body Paragraphs", value=pkg.letter_body, height=260)
-        if st.button("Re-compile Verified 1-Page PDF"):
-            recompiled = compile_anschreiben_pdf(
-                profile=active_profile,
-                parsed_jd=fit_report.parsed_jd,
-                letter_body=edited_body,
-                target_language=target_lang,
-            )
-            re_lint = lint_letter(
-                edited_body,
-                language=target_lang,
-                tone=target_tone,
-                is_body_only=True,
-            )
-            re_ground = check_entity_grounding(edited_body, active_profile)
-            pkg.letter_body = edited_body
-            pkg.compiled_pdf = recompiled
-            pkg.grounding_report = re_ground
-            pkg.gate_result.word_count = re_lint.word_count
-            pkg.gate_result.page_count = recompiled.page_count
-            pkg.gate_result.issues = [*re_lint.issues, *re_ground.to_gate_issues()]
-            pkg.gate_result.passed = recompiled.is_one_page and not any(
-                i.severity == "error" for i in pkg.gate_result.issues
-            )
-            st.session_state["app_package"] = pkg
-            st.rerun()
+                try:
+                    with st.spinner("Streaming Call 2 (<plan> + <letter>)..."):
+                        plan_letter, routed_ids = stream_writer(
+                            fit_report,
+                            profile,
+                            llm_client,
+                            on_event=_on_event,
+                            user_notes=combined_notes,
+                        )
+                    with st.spinner("Running Deterministic Gate + Offline Typst Compiler..."):
+                        pkg = finalize_letter_with_gate(
+                            fit_report=fit_report,
+                            plan_text=plan_letter.plan_text,
+                            raw_letter_body=plan_letter.letter_body,
+                            profile=profile,
+                            llm_client=llm_client,
+                            routed_kb_ids=routed_ids,
+                            lt_mode=lt_mode,
+                            started_at=t0,
+                        )
+                    st.session_state["app_package"] = pkg
+                    st.session_state["en_translation"] = ""
+                    letter_box.empty()
+                    st.rerun()
+                except Exception as exc:
+                    st.error(f"Generation failed: {exc}")
 
-    # Plain-Text ATS Copy Box & Pre-Send Checklist
-    col_left, col_right = st.columns(2)
-    with col_left:
-        with st.expander("📋 Plain-Text ATS Portal Copy (Personio / Workday / StepStone)"):
+        pkg: ApplicationPackage | None = st.session_state.get("app_package")
+        if pkg is None:
+            st.caption("Click **Generate** above to stream your draft and render a live A4 PDF.")
+            return
+
+        # Gate status pills
+        gate_pill = _pill(
+            "GATE: PASS" if pkg.gate_result.passed else "GATE: NEEDS REVIEW",
+            "green" if pkg.gate_result.passed else "amber",
+        )
+        page_pill = _pill(
+            f"Pages: {pkg.compiled_pdf.page_count}",
+            "green" if pkg.compiled_pdf.page_count == 1 else "red",
+        )
+        stats_html = (
+            f"{gate_pill}"
+            f"{_pill(f'{pkg.gate_result.word_count} words', 'slate')}"
+            f"{page_pill}"
+            f"{_pill(f'{pkg.llm_calls_made} calls · {pkg.total_latency_s:.1f}s', 'slate')}"
+        )
+        st.markdown(f'<div class="bh-pills">{stats_html}</div>', unsafe_allow_html=True)
+
+        if pkg.gate_result.issues:
+            for issue in pkg.gate_result.issues:
+                if issue.severity == "error":
+                    st.error(f"**[{issue.code}]** {issue.message}")
+                else:
+                    st.warning(f"**[{issue.code}]** {issue.message}")
+
+        view_modes = ["Fact-Check Audit", "Edit & Live Re-Compile", "ATS Copy"]
+        if target_lang == "de":
+            view_modes.append("English Verify")
+
+        active_view = st.segmented_control(
+            "Studio View",
+            view_modes,
+            default=view_modes[0],
+            label_visibility="collapsed",
+        )
+
+        if active_view == "Fact-Check Audit" or active_view is None:
+            st.caption(f"⚠️ **{PARTIAL_CHECK_DISCLAIMER}**")
+            highlighted = highlight_grounding_html(
+                pkg.compiled_pdf.plain_text_letter, pkg.grounding_report
+            )
+            st.markdown(f'<div class="bh-doc-canvas">{highlighted}</div>', unsafe_allow_html=True)
+
+        elif active_view == "Edit & Live Re-Compile":
+            st.caption(
+                "Edit any sentence below — re-compiling updates the A4 PDF in <100 ms (0 LLM)."
+            )
+            edited_body = st.text_area(
+                "Letter Body Paragraphs",
+                value=pkg.letter_body,
+                height=340,
+                label_visibility="collapsed",
+            )
+            if st.button(
+                "⚡ Re-Compile 1-Page DIN 5008 PDF (<100 ms)",
+                type="primary",
+                use_container_width=True,
+            ):
+                recompiled = compile_anschreiben_pdf(
+                    profile=profile,
+                    parsed_jd=fit_report.parsed_jd,
+                    letter_body=edited_body,
+                    target_language=target_lang,
+                )
+                re_lint = lint_letter(
+                    edited_body,
+                    language=target_lang,
+                    tone=target_tone,
+                    is_body_only=True,
+                )
+                re_ground = check_entity_grounding(edited_body, profile)
+                pkg.letter_body = edited_body
+                pkg.compiled_pdf = recompiled
+                pkg.grounding_report = re_ground
+                pkg.gate_result.word_count = re_lint.word_count
+                pkg.gate_result.page_count = recompiled.page_count
+                pkg.gate_result.issues = [*re_lint.issues, *re_ground.to_gate_issues()]
+                pkg.gate_result.passed = recompiled.is_one_page and not any(
+                    i.severity == "error" for i in pkg.gate_result.issues
+                )
+                st.session_state["app_package"] = pkg
+                st.rerun()
+
+        elif active_view == "ATS Copy":
+            st.caption("Copy clean plain text for Personio / Workday / StepStone forms:")
             st.code(pkg.compiled_pdf.plain_text_letter, language=None)
-    with col_right:
+
+        elif active_view == "English Verify":
+            if st.button(
+                "🌐 Translate German Letter → English",
+                type="primary",
+                use_container_width=True,
+            ):
+                if llm_client is None:
+                    st.error("Select Local Ollama or BYOK API key first.")
+                else:
+                    with st.spinner("Translating faithfully to English..."):
+                        st.session_state["en_translation"] = translate_letter_to_english(
+                            pkg.compiled_pdf.plain_text_letter, llm_client
+                        )
+            if st.session_state.get("en_translation"):
+                safe_tr = html.escape(st.session_state["en_translation"]).replace("\n", "<br>")
+                st.markdown(f'<div class="bh-doc-canvas">{safe_tr}</div>', unsafe_allow_html=True)
+            else:
+                st.info("Click above to verify your German letter word-for-word in English.")
+
+        with st.expander("🧠 Model Plan (<plan>) & Routed KB Norms", expanded=False):
+            st.markdown(pkg.plan_text or "_No plan captured._")
+            kb_pills = "".join(_pill(doc_id, "slate") for doc_id in pkg.routed_kb_ids)
+            st.markdown(f'<div class="bh-skill-wrap">{kb_pills}</div>', unsafe_allow_html=True)
+
         with st.expander("✅ Pre-Send Checklist", expanded=True):
             checklist = build_presend_checklist(
                 fit_report,
-                active_profile,
+                profile,
                 page_count=pkg.compiled_pdf.page_count,
                 has_grounding_flags=not pkg.grounding_report.passed,
             )
             for ok, label in checklist:
                 st.markdown(f"{'✅' if ok else '⚠️'} {label}")
 
+    with right_col:
+        pkg = st.session_state.get("app_package")
+        if pkg is None:
+            st.markdown(
+                """
+                <div class="bh-card" style="min-height:520px;display:flex;align-items:center;
+                     justify-content:center;text-align:center;color:#64748B;">
+                  <div>
+                    <div style="font-size:2.4rem;margin-bottom:0.5rem;">📄</div>
+                    <div style="font-weight:700;color:#1E3A5F;font-size:1rem;">
+                      Live A4 DIN 5008 Preview
+                    </div>
+                    <div style="font-size:0.86rem;margin-top:0.3rem;">
+                      Your rendered 1-page Typst PDF with bundled Inter typography &amp; fold marks
+                      will appear right here.
+                    </div>
+                  </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        else:
+            dl1, dl2 = st.columns([1.4, 1])
+            dl1.download_button(
+                label="⬇️ Download 1-Page DIN 5008 PDF",
+                data=pkg.compiled_pdf.pdf_bytes,
+                file_name=pkg.compiled_pdf.filename,
+                mime="application/pdf",
+                type="primary",
+                use_container_width=True,
+            )
+            dl2.download_button(
+                label="⬇️ Plain Text (.txt)",
+                data=pkg.compiled_pdf.plain_text_letter.encode("utf-8"),
+                file_name=f"{Path(pkg.compiled_pdf.filename).stem}.txt",
+                mime="text/plain",
+                use_container_width=True,
+            )
+            png_bytes = render_pdf_preview_png(pkg.compiled_pdf.pdf_bytes, dpi=150)
+            if png_bytes:
+                st.image(png_bytes, use_container_width=True)
+                st.markdown(
+                    f'<div class="bh-paper-caption">'
+                    f"DIN 5008 Form B · A4 · Page 1 of {pkg.compiled_pdf.page_count} · "
+                    f"{html.escape(pkg.compiled_pdf.filename)}</div>",
+                    unsafe_allow_html=True,
+                )
+
 
 def _render_tab_check() -> None:
-    st.header("Tab 3 — Bewerbungs-Check (0-LLM Instant German Norms Linter)")
-    st.caption(
-        "100% deterministic & offline — works without Ollama or any API key. "
-        "Catches clichés, `Prof. Dr.` Duden salutation errors, `Mit freundlichen Grüßen,` commas, "
-        "`Sie`/`Du` mixing, outdated `120/240` § 16b law, XML/placeholder leaks, and length bounds."
-    )
+    left_col, right_col = st.columns([1, 1], gap="large")
 
-    c_top1, c_top2, c_top3, c_top4 = st.columns([1.2, 1, 1.3, 1])
-    if c_top1.button("Load Sample Flawed Draft"):
-        st.session_state["check_draft"] = SAMPLE_FLAWED_LETTER
-    lang = c_top2.selectbox("Language", ["de", "en"], index=0)
-    tone = c_top3.selectbox(
-        "Register",
-        ["sie", "du", "english_formal", "english_casual"],
-        index=0 if lang == "de" else 2,
-    )
-    body_only = c_top4.checkbox("Body-only (no salutation/closing)", value=False)
+    with left_col:
+        h_l, h_r = st.columns([2.2, 1.3])
+        h_l.markdown(
+            '<div class="bh-card-title">Bewerbungs-Check · Instant 0-LLM Linter</div>',
+            unsafe_allow_html=True,
+        )
+        if h_r.button("Load Sample Flawed Draft", use_container_width=True):
+            st.session_state["check_draft"] = SAMPLE_FLAWED_LETTER
+            st.rerun()
 
-    draft = st.text_area(
-        "Paste your Anschreiben / Cover Letter draft",
-        value=st.session_state.get("check_draft", ""),
-        height=240,
-        placeholder="Sehr geehrte Frau Professorin Schmidt,\n\ndie Stelle...",
-    )
-    st.session_state["check_draft"] = draft
+        c1, c2, c3 = st.columns([1, 1.3, 1.1])
+        lang = c1.selectbox("Language", ["de", "en"], index=0)
+        tone = c2.selectbox(
+            "Register",
+            ["sie", "du", "english_formal", "english_casual"],
+            index=0 if lang == "de" else 2,
+        )
+        body_only = c3.checkbox("Body only", value=False)
 
-    if st.button("Run Instant Bewerbungs-Check", type="primary", disabled=not draft.strip()):
+        draft = st.text_area(
+            "Paste any Anschreiben or Cover Letter",
+            value=st.session_state.get("check_draft", ""),
+            height=300,
+            placeholder="Sehr geehrte Frau Professorin Schmidt,\n\ndie Stelle...",
+            label_visibility="collapsed",
+        )
+        st.session_state["check_draft"] = draft
+
+    with right_col:
+        st.markdown(
+            '<div class="bh-card-title">Live Audit Scorecard & Inline Highlights</div>',
+            unsafe_allow_html=True,
+        )
+        if not draft.strip():
+            st.markdown(
+                """
+                <div class="bh-card" style="color:#64748B;">
+                  Paste any German or English cover letter on the left (or click
+                  <strong>Load Sample Flawed Draft</strong>) for instant offline auditing —
+                  zero API key or Ollama required.
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            return
+
         res = lint_letter(draft, language=lang, tone=tone, is_body_only=body_only)  # type: ignore[arg-type]
-        m1, m2, m3 = st.columns(3)
-        m1.metric("Status", "PASS ✅" if res.passed else "ISSUES FOUND ❌")
-        m2.metric("Word Count", str(res.word_count))
-        m3.metric("Flags", str(len(res.issues)))
+        err_n = sum(1 for i in res.issues if i.severity == "error")
+        warn_n = sum(1 for i in res.issues if i.severity == "warning")
+
+        status_label = "PASS ✅" if res.passed else f"{err_n} ERROR(S) ❌"
+        status_var = "green" if res.passed else "red"
+        pills = (
+            _pill(status_label, status_var)
+            + _pill(f"{warn_n} Warning(s)", "amber" if warn_n else "slate")
+            + _pill(f"{res.word_count} words", "slate")
+        )
+        st.markdown(f'<div class="bh-pills">{pills}</div>', unsafe_allow_html=True)
+
+        inline_html = highlight_linter_html(draft, res.issues)
+        st.markdown(f'<div class="bh-doc-canvas">{inline_html}</div>', unsafe_allow_html=True)
+        st.markdown("")
 
         if not res.issues:
-            st.success("Zero deterministic norm, cliché, register, or legal violations detected!")
+            st.success("Zero norm, cliché, salutation, register, or outdated-law violations!")
         else:
             for issue in res.issues:
                 if issue.severity == "error":
@@ -636,11 +950,10 @@ def _render_tab_check() -> None:
                 else:
                     st.warning(f"**[{issue.code}]** {issue.message}")
 
-        active_profile: CandidateProfile | None = st.session_state.get("profile")
-        if active_profile is not None:
-            g = check_entity_grounding(draft, active_profile)
-            st.markdown("#### Partial Fact-Grounding Check (against loaded sidebar profile)")
-            st.caption(f"⚠️ {g.disclaimer}")
+        profile: CandidateProfile | None = st.session_state.get("profile")
+        if profile is not None:
+            g = check_entity_grounding(draft, profile)
+            st.caption(f"⚠️ Partial Grounding vs {profile.full_name}: {g.disclaimer}")
             if g.passed:
                 st.success(
                     "No ungrounded tech skills, percentages, or inflated CEFR levels detected."
@@ -652,23 +965,19 @@ def _render_tab_check() -> None:
 
 def main() -> None:
     _init_session_state()
-    llm_client, lt_mode, _ = _build_sidebar()
-
-    st.title("Bewerbungshelfer")
-    st.caption(
-        "Local-first German tech job-application assistant for international students & "
-        "non-EU graduates (Werkstudent · Praktikum · HiWi · Junior)."
-    )
+    st.markdown(_STUDIO_CSS, unsafe_allow_html=True)
+    llm_client, lt_mode, backend_label, is_local, is_external = _build_sidebar()
+    _render_hero_header(backend_label, is_local, is_external)
 
     tab1, tab2, tab3 = st.tabs(
         [
-            "1. Job Fit & Triage",
-            "2. Anschreiben Studio",
-            "3. Bewerbungs-Check (0-LLM)",
+            "1 · Profile & Job Fit",
+            "2 · Anschreiben Studio & Live PDF",
+            "3 · Bewerbungs-Check (0-LLM)",
         ]
     )
     with tab1:
-        _render_tab_triage(llm_client)
+        _render_tab_workspace(llm_client)
     with tab2:
         _render_tab_studio(llm_client, lt_mode)
     with tab3:

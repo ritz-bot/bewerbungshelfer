@@ -1,0 +1,73 @@
+{
+  "eval_dir": "eval/eval_set",
+  "jds_limit": 6,
+  "traps_30": {
+    "traps_total": 30,
+    "blocker_tp": 12,
+    "blocker_fp": 0,
+    "blocker_fn": 0,
+    "blocker_precision": 1.0,
+    "blocker_recall": 1.0,
+    "blocker_f1": 1.0,
+    "lang_accuracy": 1.0,
+    "tone_accuracy": 1.0,
+    "photo_accuracy": 1.0
+  },
+  "flawed_30": {
+    "rows_total": 30,
+    "tp": 38,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "clean_controls_passed": "3/3"
+  },
+  "systems": [
+    {
+      "system_id": "zeroshot_9b",
+      "model": "qwen3.5:9b",
+      "jds_evaluated": 6,
+      "gate_pass_rate": 0.0,
+      "one_page_pdf_rate": 0.0,
+      "zero_cliche_rate": 0.5,
+      "zero_leak_rate": 1.0,
+      "local_grounding_pass_rate": 1.0,
+      "call1_json_first_try_rate": null,
+      "repair_trigger_rate": 0.0,
+      "avg_word_count": 412.8,
+      "avg_latency_s": 36.94,
+      "avg_lt_errors_per_100w": null
+    },
+    {
+      "system_id": "pipeline_9b",
+      "model": "qwen3.5:9b",
+      "jds_evaluated": 6,
+      "gate_pass_rate": 1.0,
+      "one_page_pdf_rate": 1.0,
+      "zero_cliche_rate": 1.0,
+      "zero_leak_rate": 1.0,
+      "local_grounding_pass_rate": 1.0,
+      "call1_json_first_try_rate": 1.0,
+      "repair_trigger_rate": 0.1667,
+      "avg_word_count": 270.7,
+      "avg_latency_s": 72.95,
+      "avg_lt_errors_per_100w": null
+    },
+    {
+      "system_id": "pipeline_4b",
+      "model": "qwen3.5:4b",
+      "jds_evaluated": 6,
+      "gate_pass_rate": 0.6667,
+      "one_page_pdf_rate": 1.0,
+      "zero_cliche_rate": 1.0,
+      "zero_leak_rate": 1.0,
+      "local_grounding_pass_rate": 0.8333,
+      "call1_json_first_try_rate": 1.0,
+      "repair_trigger_rate": 0.6667,
+      "avg_word_count": 253.3,
+      "avg_latency_s": 49.36,
+      "avg_lt_errors_per_100w": null
+    }
+  ]
+}

@@ -71,4 +71,3 @@ anschreiben_norms:
 
   placeholder_patterns:
     - '\[(?:Your|Ihr|Company|Firma|Adresse|Date|Datum|Name)[^\]]*\]'
-    - '<(?:plan|letter|/plan|/letter|think|/think)>'

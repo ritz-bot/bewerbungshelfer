@@ -1,0 +1,110 @@
+{
+  "BLIND_001": {
+    "system_id": "pipeline_4b",
+    "model": "qwen3.5:4b",
+    "eval_id": "JD_EVAL_047",
+    "persona_id": "P_EVAL_12"
+  },
+  "BLIND_002": {
+    "system_id": "pipeline_4b",
+    "model": "qwen3.5:4b",
+    "eval_id": "JD_EVAL_001",
+    "persona_id": "P_EVAL_01"
+  },
+  "BLIND_003": {
+    "system_id": "zeroshot",
+    "model": "qwen3.5:9b",
+    "eval_id": "JD_EVAL_095",
+    "persona_id": "P_EVAL_27"
+  },
+  "BLIND_004": {
+    "system_id": "pipeline_9b",
+    "model": "qwen3.5:9b",
+    "eval_id": "JD_EVAL_065",
+    "persona_id": "P_EVAL_01"
+  },
+  "BLIND_005": {
+    "system_id": "zeroshot",
+    "model": "qwen3.5:9b",
+    "eval_id": "JD_EVAL_077",
+    "persona_id": "P_EVAL_04"
+  },
+  "BLIND_006": {
+    "system_id": "pipeline_9b",
+    "model": "qwen3.5:9b",
+    "eval_id": "JD_EVAL_047",
+    "persona_id": "P_EVAL_12"
+  },
+  "BLIND_007": {
+    "system_id": "pipeline_4b",
+    "model": "qwen3.5:4b",
+    "eval_id": "JD_EVAL_095",
+    "persona_id": "P_EVAL_27"
+  },
+  "BLIND_008": {
+    "system_id": "pipeline_9b",
+    "model": "qwen3.5:9b",
+    "eval_id": "JD_EVAL_001",
+    "persona_id": "P_EVAL_01"
+  },
+  "BLIND_009": {
+    "system_id": "pipeline_9b",
+    "model": "qwen3.5:9b",
+    "eval_id": "JD_EVAL_095",
+    "persona_id": "P_EVAL_27"
+  },
+  "BLIND_010": {
+    "system_id": "pipeline_4b",
+    "model": "qwen3.5:4b",
+    "eval_id": "JD_EVAL_065",
+    "persona_id": "P_EVAL_01"
+  },
+  "BLIND_011": {
+    "system_id": "zeroshot",
+    "model": "qwen3.5:9b",
+    "eval_id": "JD_EVAL_047",
+    "persona_id": "P_EVAL_12"
+  },
+  "BLIND_012": {
+    "system_id": "pipeline_9b",
+    "model": "qwen3.5:9b",
+    "eval_id": "JD_EVAL_077",
+    "persona_id": "P_EVAL_04"
+  },
+  "BLIND_013": {
+    "system_id": "zeroshot",
+    "model": "qwen3.5:9b",
+    "eval_id": "JD_EVAL_053",
+    "persona_id": "P_EVAL_10"
+  },
+  "BLIND_014": {
+    "system_id": "pipeline_4b",
+    "model": "qwen3.5:4b",
+    "eval_id": "JD_EVAL_053",
+    "persona_id": "P_EVAL_10"
+  },
+  "BLIND_015": {
+    "system_id": "pipeline_4b",
+    "model": "qwen3.5:4b",
+    "eval_id": "JD_EVAL_077",
+    "persona_id": "P_EVAL_04"
+  },
+  "BLIND_016": {
+    "system_id": "pipeline_9b",
+    "model": "qwen3.5:9b",
+    "eval_id": "JD_EVAL_053",
+    "persona_id": "P_EVAL_10"
+  },
+  "BLIND_017": {
+    "system_id": "zeroshot",
+    "model": "qwen3.5:9b",
+    "eval_id": "JD_EVAL_001",
+    "persona_id": "P_EVAL_01"
+  },
+  "BLIND_018": {
+    "system_id": "zeroshot",
+    "model": "qwen3.5:9b",
+    "eval_id": "JD_EVAL_065",
+    "persona_id": "P_EVAL_01"
+  }
+}

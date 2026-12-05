@@ -156,3 +156,23 @@ A factual, chronological log of everything built, measured, debugged, and locked
   - Added Navy/Slate German editorial theme, live Hero Status Bar (Privacy + Active Profile + Target Role pills), decluttered sidebar (Settings + Bavarian Grade Converter only), 2-column Profile & Job Fit workspace, **Live Side-by-Side 1-Page DIN 5008 A4 Paper Preview** (`pymupdf` 150-DPI PNG render updating live in <100 ms on edit/re-compile), and split-screen `Bewerbungs-Check` with inline XSS-safe issue highlighting (`highlight_linter_html`).
 - **`pytest -v`:** **62 / 62 passed** in 2.76s (including headless Streamlit `AppTest` boot verification, PDF-to-PNG preview check, streaming channel tests, and XSS-safe grounding & linter highlight tests).
 - **`ruff check src data_pipeline eval tests app`:** **All checks passed (0 errors).**
+
+---
+
+## 2026-12-05 — Week 5 (Phase 3 / `v0.1.0`): Eval Harness, Cross-Family Judge, Calibration & Prompt Freeze
+
+### Built & Measured
+- **`eval/auto_metrics.py`:** Resumable per-row JSONL evaluation runner over frozen `eval/eval_set/` (`jds_100`, `traps_30`, `flawed_30`) comparing `zeroshot_9b`, `pipeline_9b`, `pipeline_4b`, and optional BYOK `frontier` with stratified `--limit` sampling.
+- **`eval/judge.py`:** Cross-family Fact-Grounding Judge (defaults to free local `gemma4:e4b`, catches invented claims + cross-project/causal attribution errors) + order-randomized / double-swap Pairwise A/B Rubric Judge detecting position bias.
+- **`eval/calibrate.py`:** Blinded shuffled human rating packet generator + tie-aware pure-Python Spearman $\rho$ & quadratic-weighted Cohen's $\kappa$ calibration gate ($\kappa/\rho \ge 0.50$).
+- **Live Stratified Local Benchmark (`eval/v0.1_report.md`, M2 Pro 16 GB):**
+  - **Deterministic `traps_30.jsonl`:** Precision `1.000`, Recall `1.000`, F1 `1.000` (100% lang/tone/photo).
+  - **Deterministic `flawed_30.jsonl`:** Precision `1.000`, Recall `1.000`, F1 `1.000`, `3/3` clean controls passed (caught & removed duplicate XML regex in `config/rules.yaml` `placeholder_patterns`).
+  - **`zeroshot_9b` (`qwen3.5:9b` raw):** **0/6 (0%)** Gate pass, 50% clichés, 5/6 Markdown leaks, `Prof. Dr.` error, 459w overflow.
+  - **`pipeline_9b` (`qwen3.5:9b` full):** **6/6 (100%)** Gate pass, **100%** 1-page DIN 5008 PDF, **0%** clichés, `16.7%` repair rate, `73.0 s` avg, `4.33/5` `gemma4:e4b` factuality.
+  - **`pipeline_4b` (`qwen3.5:4b` untuned):** **4/6 (66.7%)** Gate pass, **100%** 1-page PDF, **`66.7%` repair rate (4× 9B)**, `49.4 s` avg — failed on `UNSUPPORTED_CEFR`, `WORD_COUNT_LOW`, and `gemma4:e4b` caught real causal misattribution (*PostgreSQL P95* vs *Redis P99*) & start-date shift.
+- **Fine-Tuning Gate Decision & Prompt Freeze (`v0.1.0`):** Locked primary distillation target = **`Qwen3.5-4B` (8 GB laptop viable)**; froze all 5 canonical prompts (`src/bewerbung/prompts/*.jinja`) at `v0.1.0`; generated 18-item blinded human packet (`eval/runs/v0.1/human_round1_packet.json`).
+
+### Verification Snapshot (`v0.1.0`)
+- **`pytest -v`:** **66 / 66 passed** in 2.08s.
+- **`ruff check src data_pipeline eval tests app`:** **All checks passed (0 errors).**

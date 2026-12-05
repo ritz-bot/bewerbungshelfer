@@ -2,7 +2,14 @@
 
 All notable changes to **Bewerbungshelfer** are documented in this file.
 
-## [Unreleased] — Active Development
+## [0.1.0] — 2026-12-05 (Phase 1–3 Complete & Canonical Prompts Frozen)
+
+### Week 5 (Phase 3 — Automated Eval Harness, Cross-Family Judge, Calibration & Prompt Freeze)
+- Built resumable multi-system eval harness (`eval/auto_metrics.py`), free cross-family `gemma4:e4b` fact & double-swap pairwise A/B judge (`eval/judge.py`), and blinded human packet + pure-Python Spearman $\rho$ / weighted Cohen's $\kappa$ calibration tool (`eval/calibrate.py`).
+- Ran live local stratified 3-system benchmark (`eval/v0.1_report.md`): `zeroshot_9b` **0% gate pass** vs `pipeline_9b` **100% gate pass** (`16.7%` repair) vs untuned `pipeline_4b` **66.7% gate pass** (`66.7%` repair); deterministic `traps_30` & `flawed_30` both hit **1.000 F1** (`3/3` clean controls).
+- **Frozen canonical Jinja prompts** (`src/bewerbung/prompts/*.jinja`) at `v0.1.0`, locked `Qwen3.5-4B` distillation decision gate, and bumped package version to **`0.1.0`**.
+- Removed duplicate XML regex from `config/rules.yaml` `placeholder_patterns` (eliminated double-reporting on `<plan>` leaks).
+- Test suite expanded to **66 / 66 `pytest` passing**, **0 `ruff` errors**.
 
 ### Week 4 (Phase 2 — 3-Tab Streamlit UI, Live Streaming, GitHub CI & Privacy/HF Space Packaging)
 - Added real-time token streaming (`LLMClient.complete_stream`, `stream_writer`), on-demand German→English verification translation (`translate_letter_to_english`), and shared `finalize_letter_with_gate()` helper.

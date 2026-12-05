@@ -2,7 +2,7 @@
 
 Open-source, local-first German tech job-application assistant for international students and non-EU graduates applying to **Werkstudent**, **Praktikum**, **HiWi / Abschlussarbeit**, and entry-level tech roles (AI/ML, Software Engineering, Data Science) in Germany.
 
-> **Current Status:** **Weeks 0–4 (`v0.1.0-beta` Ready) Complete** — `61/61 pytest` passing (incl. headless Streamlit `AppTest`), `0 ruff` errors, 3-tab local-first Streamlit UI + CLI, frozen copyright-clean eval suite (`SHA256SUMS`), GitHub CI + LanguageTool Docker job, `PRIVACY.md`, `CONTRIBUTING.md`, and HF Space deployment config. Next up: **Week 5** (4-system automated eval + Human Round 1 + prompt freeze + public `v0.1.0`).
+> **Current Status:** **`v0.1.0` Released (Weeks 0–5 Complete)** — `66/66 pytest` passing, `0 ruff` errors, 3-tab Editorial Streamlit Studio (with live A4 DIN 5008 PDF preview) + CLI, frozen copyright-clean eval set (`SHA256SUMS`), **canonical prompts frozen at `v0.1.0`**, and empirical 3-system eval report (`zeroshot_9b` 0% → `pipeline_9b` 100% gate pass; untuned `pipeline_4b` 66.7% confirming QLoRA+ORPO distillation target). Next up: **Week 6 (`v0.2.0`)** — Lebenslauf audit, grounded bullet tailoring & ATS Typst CV tab.
 
 ---
 
@@ -16,6 +16,7 @@ Open-source, local-first German tech job-application assistant for international
 | [`docs/DECISIONS.md`](./docs/DECISIONS.md) | **15 Architecture Decision Records (ADRs)** documenting *why* each design/model/legal choice beat alternatives |
 | [`docs/PROGRESS_LOG.md`](./docs/PROGRESS_LOG.md) | Chronological engineering log of live bugs caught, fixes, and measurements |
 | [`eval/eval_set/README.md`](./eval/eval_set/README.md) | Frozen copyright-clean held-out evaluation suite (`28 personas`, `100 JDs`, `30 traps`, `30 flawed/controls`, `SHA256SUMS`) |
+| [`eval/v0.1_report.md`](./eval/v0.1_report.md) | **`v0.1.0` 3-System Eval Report**, `gemma4:e4b` cross-family fact audit & Fine-Tuning Decision Gate |
 | [`eval/bakeoff/results.md`](./eval/bakeoff/results.md) | 120-generation Week-0 local model bake-off results on Apple M2 Pro (16 GB) |
 | [`PRIVACY.md`](./PRIVACY.md) | Zero-telemetry local-first guarantee, BYOK disclosure, and legal/accuracy disclaimers |
 | [`CONTRIBUTING.md`](./CONTRIBUTING.md) | Non-coder Markdown KB PR guide + Python dev workflow |

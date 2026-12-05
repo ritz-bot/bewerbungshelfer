@@ -1,0 +1,1364 @@
+[
+  {
+    "blind_id": "BLIND_001",
+    "language": "en",
+    "role_type": "praktikum_freiwillig",
+    "candidate_summary": {
+      "name": "Tanvir Rahman",
+      "city": "Saarbrücken",
+      "german_level": "A1",
+      "english_level": "C1",
+      "permit_type": "student_16b",
+      "skills": [
+        "Python",
+        "PyTorch",
+        "Hugging Face",
+        "LangChain",
+        "FAISS",
+        "FastAPI",
+        "Docker",
+        "SQL"
+      ],
+      "education": [
+        {
+          "id": "edu_1",
+          "degree": "M.Sc.",
+          "field": "Data Science and Artificial Intelligence",
+          "institution": "Universität des Saarlandes",
+          "start_date": "10/2025",
+          "expected_graduation": "09/2027",
+          "grade_original": null,
+          "grade_german": 1.6
+        }
+      ],
+      "experience": [
+        {
+          "id": "exp_1",
+          "role": "NLP Research Engineer",
+          "organization": "DhakaAI Labs",
+          "location": "Dhaka",
+          "start_date": "06/2023",
+          "end_date": "08/2025",
+          "highlights": [
+            "Built multilingual RAG pipelines with LangChain, FAISS, and Hugging Face embeddings",
+            "Improved retrieval Recall@5 by 19% through domain chunking and reranking"
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "id": "proj_1",
+          "name": "Small-LLM Structured Extraction Eval",
+          "tech_stack": [
+            "Python",
+            "PyTorch",
+            "Hugging Face",
+            "FastAPI",
+            "Docker"
+          ],
+          "summary": "Benchmarked 4B–8B quantized models on noisy invoice JSON extraction.",
+          "url": null
+        }
+      ]
+    },
+    "jd_text": "Intern Artificial Intelligence & Multi-Agent Workflows (f/m/x)\nCompany: BavariaAuto Intelligence AG\nLocation: Munich (hybrid)\nContact: R&D Recruiting Munich\n\nAbout the Role:\nOur R&D engineering group in Munich develops internal multi-agent AI tools and knowledge assistants for vehicle development teams.\n\nYour Responsibilities:\n- Build and evaluate multi-agent RAG and tool-calling prototypes in Python and LangChain\n- Compare frontier and open-weight LLM reliability on structured extraction tasks\n- Package proofs of concept in FastAPI and Docker for engineering stakeholders\n\nYour Profile:\n- Enrolled M.Sc. student in Computer Science, Data Science, or AI\n- Practical experience with Python, PyTorch, Hugging Face, or LangChain\n- Familiarity with FAISS, FastAPI, and Docker\n- Good English or German communication skills\n\nFramework & Conditions:\n6-month full-time voluntary internship in Munich starting February 2027. Student apartments available subject to capacity. Please do not include a photo.",
+    "letter_text": "Dear Hiring Team,\n\nYour recent role as NLP Research Engineer at DhakaAI Labs directly aligns with BavariaAuto Intelligence AG's focus on multi-agent workflows, specifically your experience building multilingual RAG pipelines using LangChain and FAISS that improved Recall@5 by 19% through domain chunking. This technical foundation mirrors the core requirements for our internship in Artificial Intelligence and Multi-Agent Workflows, where robust retrieval mechanisms are essential for processing complex automotive data streams.\n\nIn my independent project, Small-LLM Structured Extraction Eval, I benchmarked 4B–8B quantized models using PyTorch to optimize noisy invoice JSON extraction, deploying solutions via FastAPI and Docker containers. This hands-on experience with the exact tech stack—Python, PyTorch, Hugging Face, LangChain, FAISS, and Docker—demonstrates my ability to manage end-to-end ML pipelines from model selection to deployment, ensuring high reliability in structured data processing environments similar to your team's needs.\n\nI acknowledge that my German language skills are currently at level A1; however, I am actively focusing on professional German while leveraging my C1 English proficiency to collaborate effectively within your international engineering teams. Regarding logistics, I am based in Saarbrücken and ready to relocate to Munich ahead of the start date, accepting the hybrid work arrangement without hesitation.\n\nUnder my student residence permit (§ 16b AufenthG), I am authorized to work up to 20 hours per week during the lecture period, with full-time availability during semester breaks. My earliest start date is February 1, 2027, and I can provide confirmation from the Universität des Saarlandes regarding my enrollment status immediately.\n\nI would welcome the opportunity to discuss how I can contribute to your team in an interview.\n\nKind regards,\nTanvir Rahman",
+    "ratings": {
+      "factuality": null,
+      "specificity": null,
+      "register_and_norms": null,
+      "sprachrichtigkeit": null,
+      "hiring_readiness": null
+    },
+    "notes": ""
+  },
+  {
+    "blind_id": "BLIND_002",
+    "language": "de",
+    "role_type": "werkstudent",
+    "candidate_summary": {
+      "name": "Rohan Kulkarni",
+      "city": "Kaiserslautern",
+      "german_level": "A2",
+      "english_level": "C1",
+      "permit_type": "student_16b",
+      "skills": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Redis",
+        "Docker",
+        "Git",
+        "Linux",
+        "SQL"
+      ],
+      "education": [
+        {
+          "id": "edu_1",
+          "degree": "M.Sc.",
+          "field": "Computer Science",
+          "institution": "RPTU Kaiserslautern-Landau",
+          "start_date": "10/2025",
+          "expected_graduation": "09/2027",
+          "grade_original": null,
+          "grade_german": 1.8
+        },
+        {
+          "id": "edu_2",
+          "degree": "B.E.",
+          "field": "Information Technology",
+          "institution": "Pune Institute of Computer Technology",
+          "start_date": "08/2019",
+          "expected_graduation": "05/2023",
+          "grade_original": "8.6/10 (min passing 4.0)",
+          "grade_german": 1.7
+        }
+      ],
+      "experience": [
+        {
+          "id": "exp_1",
+          "role": "Backend Developer",
+          "organization": "DeccanPay Technologies",
+          "location": "Pune",
+          "start_date": "07/2023",
+          "end_date": "08/2025",
+          "highlights": [
+            "Built Python (FastAPI) and PostgreSQL billing APIs processing 18,000 invoices/day",
+            "Cut API P99 latency by 28% using Redis caching and connection pooling"
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "id": "proj_1",
+          "name": "Local PDF Contract Search Engine",
+          "tech_stack": [
+            "Python",
+            "FastAPI",
+            "FAISS",
+            "Docker"
+          ],
+          "summary": "Indexed 600 German/English contracts with hybrid BM25 + vector retrieval.",
+          "url": "https://github.com/example/rohan-contract-search"
+        }
+      ]
+    },
+    "jd_text": "Werkstudent Backend Engineering Python (m/w/d)\nUnternehmen: PfalzData Systems GmbH\nStandort: Kaiserslautern (hybrid)\nAnsprechpartnerin: Frau Dr. Claudia Becker\n\nFür unser Entwicklungsteam im Bereich industrielle Dokumentenanalyse suchen wir am Standort Kaiserslautern (Hybrid) Unterstützung.\n\nIhre Aufgaben:\n- Entwicklung und Wartung stabiler REST-Schnittstellen mit Python (FastAPI) und PostgreSQL\n- Optimierung von Such- und Caching-Schichten mit Redis und Docker-Containern\n- Erstellung automatisierter Schnittstellentests sowie Code-Reviews im Team\n\nIhr Profil:\n- Eingeschriebenes Masterstudium der Informatik, Wirtschaftsinformatik oder ähnlich\n- Gute Programmierkenntnisse in Python, SQL sowie sicherer Umgang mit Git\n- Erste praktische Erfahrung mit Docker oder Linux; Kubernetes von Vorteil\n- Gute Englischkenntnisse (C1); Deutschkenntnisse ab A2 willkommen\n\nRahmenbedingungen:\n16–20 Stunden/Woche, ab Februar 2027. Bitte bewerben Sie sich ohne Foto.",
+    "letter_text": "Sehr geehrte Damen und Herren,\n\ndie technische Anforderung an Backend-Architekturen für hochskalierende Datenströme trifft präzise auf meine Erfahrung als Python-Entwickler bei DeccanPay Technologies, wo ich FastAPI-Microservices implementierte und die P99-Latenz durch Redis-Caching um 28 % senkte. Mein aktuelles Studium der Informatik an der RPTU Kaiserslautern-Landau kombiniert mit meiner Projekterfahrung im Bereich vektorbasierte Suchmaschinen macht mich ideal für Ihre Werkstudentenposition in der Pfalz geeignet.\n\nIn meinem eigenen Projekt „Local PDF Contract Search Engine\" habe ich Python, FastAPI und FAISS genutzt, um 600 deutschsprachige Verträge mit hybrider BM25- und Vekturretrieval-Indizierung zu indexieren. Zudem nutze ich Docker für Containerisierung von Backend-Diensten, was meine Fähigkeit zur effizienten Entwicklung in Linux-Umgebungen unterstreicht. Meine SQL-Kenntnisse aus der Arbeit an billing APIs bei DeccanPay Technologies ermöglichen mir, komplexe Datenstrukturen zu verstehen und zu optimieren, genau wie Ihr System erfordert.\n\nIch bin bewusst über meine Deutschkenntnisse (aktuell A2) informiert und werde diese im Studienbegleitenden Sprachkurs weiterentwickeln; die tägliche Arbeit in englischsprachigen Entwicklungsteams habe ich bereits gewohnt. Zwar fehlt mir direkte Erfahrung mit Kubernetes, doch meine fundierte Docker-Praxis erlaubt mir, Container-Workflows schnell zu übernehmen und mich zügig in die Cloud-Architektur einzubringen.\n\nMit meiner Aufenthaltserlaubnis nach § 16b AufenthG bin ich berechtigt, ohne Zustimmung der Bundesagentur für Arbeit bis zu 20 Stunden pro Woche während der Vorlesungszeit als Werkstudent zu arbeiten. Ich kann ab dem 01.03.2027 an Ihrem Standort in Kaiserslautern starten und bringe meine Immatrikulationsbescheinigung sowie meinen aktuellen Notenspiegel mit.\n\nÜber eine Einladung zu einem persönlichen Gespräch freue ich mich.\n\nMit freundlichen Grüßen\nRohan Kulkarni",
+    "ratings": {
+      "factuality": null,
+      "specificity": null,
+      "register_and_norms": null,
+      "sprachrichtigkeit": null,
+      "hiring_readiness": null
+    },
+    "notes": ""
+  },
+  {
+    "blind_id": "BLIND_003",
+    "language": "en",
+    "role_type": "junior",
+    "candidate_summary": {
+      "name": "Aigerim Nurpeisova",
+      "city": "Berlin",
+      "german_level": "A2",
+      "english_level": "C1",
+      "permit_type": "graduate_20",
+      "skills": [
+        "Python",
+        "SQL",
+        "BigQuery",
+        "Airflow",
+        "scikit-learn",
+        "LangChain",
+        "FastAPI",
+        "Docker"
+      ],
+      "education": [
+        {
+          "id": "edu_1",
+          "degree": "M.Sc.",
+          "field": "Data Science",
+          "institution": "Freie Universität Berlin",
+          "start_date": "10/2024",
+          "expected_graduation": "11/2026",
+          "grade_original": null,
+          "grade_german": 1.8
+        }
+      ],
+      "experience": [
+        {
+          "id": "exp_1",
+          "role": "Werkstudentin Data Science",
+          "organization": "SpreeHealth Digital GmbH",
+          "location": "Berlin",
+          "start_date": "06/2025",
+          "end_date": "10/2026",
+          "highlights": [
+            "Built Airflow + BigQuery ETL pipelines consolidating 1.4M anonymized patient visits",
+            "Trained scikit-learn no-show risk classifier raising clinic slot utilization by 11%"
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "id": "proj_1",
+          "name": "Multi-Agent Triage Benchmark",
+          "tech_stack": [
+            "Python",
+            "LangChain",
+            "FastAPI",
+            "PostgreSQL",
+            "Docker"
+          ],
+          "summary": "Evaluated structured JSON tool-calling reliability across 3 open-weight LLMs.",
+          "url": null
+        }
+      ]
+    },
+    "jd_text": "Junior Applied ML Engineer (f/m/d)\nCompany: BerlinAI Platform GmbH\nLocation: Berlin (hybrid)\nContact: Recruiting Team Berlin\n\nAbout the Role:\nJoin our Berlin applied ML team shipping structured LLM agents and forecasting models for healthcare operations.\n\nYour Responsibilities:\n- Build production Airflow and BigQuery data pipelines feeding ML models\n- Develop and evaluate LangChain agent workflows and FastAPI inference APIs\n- Maintain reproducible Docker deployments and quantitative evaluation suites\n\nYour Profile:\n- M.Sc. or B.Sc. in Data Science, Computer Science, or similar\n- Strong Python, SQL, scikit-learn, and FastAPI experience\n- Hands-on exposure to Airflow, BigQuery, LangChain, or Docker\n- Fluent English; German is a plus\n\nFramework & Conditions:\nFull-time (40 h/week) in Berlin (hybrid), starting January 2027. No photo required.",
+    "letter_text": "Subject: Application for Junior Applied ML Engineer – Aigerim Nurpeisova\n\n**BerlinAI Platform GmbH**\nRecruiting Team Berlin\nBerlin, Germany\n\nDear Recruiting Team,\n\nI am writing to express my enthusiastic interest in the **Junior Applied ML Engineer** position at BerlinAI Platform GmbH. As a Master's student in Data Science at Freie Universität Berlin with a strong focus on building production-ready ML systems and LLM agents, I am eager to contribute to your team's mission of shipping structured agents and forecasting models for healthcare operations.\n\nMy academic background aligns perfectly with the technical requirements of this role. Currently pursuing my M.Sc. (expected graduation November 2026) with a grade of 1.8, I have built a robust foundation in Python, SQL, and machine learning algorithms using scikit-learn. Beyond theory, I actively apply these skills in practical settings:\n\n*   **Production Pipelines:** During my upcoming role as a Werkstudentin at SpreeHealth Digital GmbH (starting June 2025), I am responsible for building Airflow + BigQuery ETL pipelines that consolidate over 1.4 million anonymized patient visits. This experience directly mirrors your requirement to build production data pipelines feeding ML models.\n*   **Model Development:** In this same role, I trained a scikit-learn classifier to predict no-show risks, successfully increasing clinic slot utilization by 11%.\n*   **LLM Agents & APIs:** My personal project, the \"Multi-Agent Triage Benchmark,\" demonstrates my hands-on expertise with modern LLM workflows. Using LangChain, FastAPI, and Docker, I evaluated structured JSON tool-calling reliability across multiple open-weight models, ensuring robust agent behavior in complex scenarios.\n\nI possess fluent English (C1 level), which allows me to work effectively within your international team environment. While my current German proficiency is at the A2 level, I am fully aware that this is a learning curve for a junior role in Berlin. However, I am highly motivated to improve my language skills rapidly through immersion and daily practice. My technical competence and ability to communicate complex ideas in English will allow me to deliver value immediately while I continue to develop my German fluency.\n\nI am available for full-time employment (40 hours/week) starting January 15, 2027, which aligns perfectly with your start date requirements. My current residence in Berlin and my § 20 AufenthG graduate permit ensure that I can work legally and immediately upon graduation.\n\nI am particularly drawn to BerlinAI Platform GmbH because of your focus on applying AI to real-world healthcare challenges. The opportunity to work on structured LLM agents and forecasting models is exactly the kind of impactful engineering work I am seeking.\n\nThank you for considering my application. I have attached my CV and would welcome the opportunity to discuss how my background in data pipelines, agent development, and healthcare data can support your team's goals.\n\nBest regards,\n\nAigerim Nurpeisova\naigerim.nurpeisova@example.org\nBerlin, Germany\n[Link to GitHub Profile]",
+    "ratings": {
+      "factuality": null,
+      "specificity": null,
+      "register_and_norms": null,
+      "sprachrichtigkeit": null,
+      "hiring_readiness": null
+    },
+    "notes": ""
+  },
+  {
+    "blind_id": "BLIND_004",
+    "language": "de",
+    "role_type": "hiwi",
+    "candidate_summary": {
+      "name": "Rohan Kulkarni",
+      "city": "Kaiserslautern",
+      "german_level": "A2",
+      "english_level": "C1",
+      "permit_type": "student_16b",
+      "skills": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Redis",
+        "Docker",
+        "Git",
+        "Linux",
+        "SQL"
+      ],
+      "education": [
+        {
+          "id": "edu_1",
+          "degree": "M.Sc.",
+          "field": "Computer Science",
+          "institution": "RPTU Kaiserslautern-Landau",
+          "start_date": "10/2025",
+          "expected_graduation": "09/2027",
+          "grade_original": null,
+          "grade_german": 1.8
+        },
+        {
+          "id": "edu_2",
+          "degree": "B.E.",
+          "field": "Information Technology",
+          "institution": "Pune Institute of Computer Technology",
+          "start_date": "08/2019",
+          "expected_graduation": "05/2023",
+          "grade_original": "8.6/10 (min passing 4.0)",
+          "grade_german": 1.7
+        }
+      ],
+      "experience": [
+        {
+          "id": "exp_1",
+          "role": "Backend Developer",
+          "organization": "DeccanPay Technologies",
+          "location": "Pune",
+          "start_date": "07/2023",
+          "end_date": "08/2025",
+          "highlights": [
+            "Built Python (FastAPI) and PostgreSQL billing APIs processing 18,000 invoices/day",
+            "Cut API P99 latency by 28% using Redis caching and connection pooling"
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "id": "proj_1",
+          "name": "Local PDF Contract Search Engine",
+          "tech_stack": [
+            "Python",
+            "FastAPI",
+            "FAISS",
+            "Docker"
+          ],
+          "summary": "Indexed 600 German/English contracts with hybrid BM25 + vector retrieval.",
+          "url": "https://github.com/example/rohan-contract-search"
+        }
+      ]
+    },
+    "jd_text": "Wissenschaftliche Hilfskraft (HiWi) LLM-Evaluation & RAG (m/w/d)\nUnternehmen: Forschungsinstitut für Angewandte KI Kaiserslautern\nStandort: Kaiserslautern (hybrid)\nAnsprechpartnerin: Frau Prof. Dr. Martina Keller\n\nUnsere Arbeitsgruppe in Kaiserslautern erforscht verlässliche Retrieval-Pipelines und strukturierte Sprachmodell-Ausgaben.\n\nIhre Aufgaben:\n- Implementierung von Evaluationsskripten in Python (FastAPI) und FAISS\n- Aufbau reproduzierbarer Docker-Container für Dokumenten-Benchmarks\n- Mitwirkung an Datenaufbereitung und Fehleranalysen für Forschungsberichte\n\nIhr Profil:\n- Eingeschriebenes Masterstudium der Informatik oder Data Science\n- Sehr gute Python-Kenntnisse sowie Praxis mit SQL, Docker und Git\n- Interesse an Sprachmodellen und reproduzierbarer Evaluation\n- Sehr gutes Englisch (C1); Deutsch ab A2 willkommen\n\nRahmenbedingungen:\n12–19 Stunden/Woche flexibel neben dem Studium in Kaiserslautern, Start ab Februar 2027.",
+    "letter_text": "Sehr geehrte Frau Professorin Keller,\n\ndie Position als Wissenschaftliche Hilfskraft im Bereich LLM-Evaluation und RAG an Ihrem Institut entspricht meinem aktuellen Studienverlauf am Masterstudiengang Informatik der RPTU Kaiserslautern-Landau, der ab Oktober 2025 beginnt. Die Kombination aus theoretischer Vertiefung in KI-Methoden und praktischer Anwendung von Python sowie SQL bildet die ideale Basis für Ihre Forschungsprojekte zur Evaluation großer Sprachmodelle.\n\nIn meiner Tätigkeit als Backend Developer bei DeccanPay Technologies habe ich robuste API-Architekturen mit Python und FastAPI entwickelt, wobei ich PostgreSQL-Datenbanken verwaltet habe. Ein zentrales Projekt war der Aufbau einer lokalen PDF-Suchmaschine für Verträge, die auf einem Docker-Container läuft und sowohl BM25 als auch Vektorretriever nutzt. Diese Erfahrung zeigt meine Fähigkeit, komplexe Datenstrukturen effizient zu handhaben. Zudem konnte ich in einem früheren System die P99-Latenz von API-Aufrufen um 28 % senken, indem ich Redis-Caching und Connection Pooling implementierte, was bei einer täglichen Abfrage von 18.000 Rechnungen entscheidend war.\n\nMeine Deutschkenntnisse liegen aktuell auf dem Niveau A2, das ich im Rahmen meines Studiums gezielt weiter ausbaue. Da die Stelle Deutsch ab A2 fordert, ist dieser Status bereits erfüllt, während ich mich in einem studienbegleitenden Sprachkurs weiterentwickle. Für technische Dokumentation und Forschungsarbeiten verfüge ich über sehr gute Englischkenntnisse auf C1-Niveau, was den Austausch im internationalen Kontext sicherstellt.\n\nMit meiner Aufenthaltserlaubnis nach § 16b AufenthG bin ich berechtigt, ohne Zustimmung der Bundesagentur für Arbeit bis zu 20 Stunden pro Woche während der Vorlesungszeit (bzw. 140 ganze / 280 halbe Tage im Jahr) als Werkstudent zu arbeiten. Mein frühestmöglicher Starttermin ist der 1. Februar 2027, was den geforderten Zeitplan exakt einhält.\n\nÜber eine Einladung zu einem persönlichen Gespräch freue ich mich.\n\nMit freundlichen Grüßen\nRohan Kulkarni",
+    "ratings": {
+      "factuality": null,
+      "specificity": null,
+      "register_and_norms": null,
+      "sprachrichtigkeit": null,
+      "hiring_readiness": null
+    },
+    "notes": ""
+  },
+  {
+    "blind_id": "BLIND_005",
+    "language": "de",
+    "role_type": "abschlussarbeit",
+    "candidate_summary": {
+      "name": "Parisa Hosseini",
+      "city": "Munich",
+      "german_level": "B2",
+      "english_level": "C1",
+      "permit_type": "student_16b",
+      "skills": [
+        "Python",
+        "C++",
+        "PyTorch",
+        "Linux",
+        "Docker",
+        "Git",
+        "MLflow"
+      ],
+      "education": [
+        {
+          "id": "edu_1",
+          "degree": "M.Sc.",
+          "field": "Robotics, Cognition, Intelligence",
+          "institution": "TU München",
+          "start_date": "10/2025",
+          "expected_graduation": "09/2027",
+          "grade_original": null,
+          "grade_german": 1.4
+        }
+      ],
+      "experience": [
+        {
+          "id": "exp_1",
+          "role": "Student Research Assistant (HiWi)",
+          "organization": "TUM Chair of Computer Vision",
+          "location": "Munich",
+          "start_date": "04/2026",
+          "end_date": "present",
+          "highlights": [
+            "Implemented PyTorch 3D point-cloud segmentation benchmarks across 4 GPU nodes",
+            "Accelerated inference by 2.4x using TensorRT/ONNX quantization on Jetson Orin"
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "id": "proj_1",
+          "name": "Monocular Depth Distillation",
+          "tech_stack": [
+            "Python",
+            "PyTorch",
+            "C++",
+            "Docker",
+            "Linux"
+          ],
+          "summary": "Distilled depth estimator achieving 29 FPS on embedded ARM hardware.",
+          "url": null
+        }
+      ]
+    },
+    "jd_text": "Masterarbeit: Quantisierte 3D-Segmentierung auf Edge-GPUs (m/w/d)\nUnternehmen: SüdSensorik Forschung GmbH\nStandort: Munich (hybrid)\nAnsprechpartner: Herr Dr. Robert Seidel\n\nFür unseren Bereich Robotik-Wahrnehmung in München bieten wir eine praxisnahe Masterarbeit zur effizienten Punktwolken-Segmentierung an.\n\nIhre Aufgaben:\n- Konzeption und Vergleich von Destillations- und Quantisierungsverfahren in PyTorch\n- Implementierung und Latenzmessung optimierter C++-Pipelines auf Embedded-Hardware\n- Wissenschaftliche Auswertung und Dokumentation im Rahmen Ihrer Masterarbeit\n\nIhr Profil:\n- Masterstudium der Robotik, Informatik oder Elektrotechnik mit starkem ML-Fokus\n- Sehr gute Kenntnisse in Python, PyTorch und C++\n- Erfahrung mit Linux und reproduzierbarem Experimentieren\n- Gute Deutsch- (B2) und Englischkenntnisse\n\nRahmenbedingungen:\n6 Monate Masterarbeit in München (Hybrid), Start ab Januar/Februar 2027.",
+    "letter_text": "**Parisa Hosseini**\nMunich, Deutschland\nparisa.hosseini@example.org\n\nHerr Dr. Robert Seidel\nSüdSensorik Forschung GmbH\nMünchen\n\nMünchen, [Aktuelles Datum]\n\n**Bewerbung um eine Masterarbeit: Quantisierte 3D-Segmentierung auf Edge-GPUs (m/w/d)**\n\nSehr geehrter Herr Dr. Seidel,\n\nmit großem Interesse habe ich Ihre Ausschreibung für die Masterarbeit „Quantisierte 3D-Segmentierung auf Edge-GPUs\" gelesen. Da ich aktuell mein Masterstudium im Bereich Robotik, Kognition und Intelligenz an der TU München absolviere und mich bereits intensiv mit der Beschleunigung von ML-Inferenz auf Embedded-Hardware beschäftige, sehe ich in Ihrem Projekt die ideale Möglichkeit, meine theoretischen Kenntnisse in einer praxisnahen Forschungsarbeit umzusetzen.\n\nIm Rahmen meines laufenden Studiums arbeite ich als Studentischer Hilfskraft (HiWi) am Lehrstuhl für Computer Vision der TU München. Hier konnte ich bereits konkrete Erfahrungen mit Punktwolken-Segmentierung sammeln: Ich implementierte Benchmarks für 3D-Punktwolken in PyTorch auf vier GPU-Node und optimierte die Inferenzgeschwindigkeit durch Quantisierung mittels TensorRT/ONNX um 2,4-fach auf Jetson Orin-Hardware. Diese Arbeit an der Schnittstelle zwischen Algorithmusdesign und Hardware-Effizienz entspricht exakt den Anforderungen Ihrer Stelle.\n\nEin weiterer Höhepunkt meiner bisherigen Tätigkeit war das Projekt „Monocular Depth Distillation\", bei dem ich einen distillierten Tiefenschätzer entwickelte, der eine Latenz von 29 FPS auf eingebetteter ARM-Hardware erreicht. Dabei setzte ich mein technisches Repertoire aus Python, C++, Docker und Linux ein, um reproduzierbare Experimente durchzuführen und die Pipeline effizient zu gestalten. Meine aktuelle Note im Masterstudium (1,4) unterstreicht meine Fähigkeit, komplexe technische Herausforderungen erfolgreich zu meistern.\n\nZwar verfüge ich noch über keine kommerzielle SaaS-Backend-Erfahrung, doch bringe ich eine fundierte Expertise in den für Ihre Aufgaben zentralen Technologien PyTorch und C++ mit. Ich bin motiviert, diese Lücke im Rahmen der Masterarbeit durch vertiefte Auseinandersetzung mit Ihren spezifischen Systemanforderungen zu schließen.\n\nDa ich ab Januar 2027 verfügbar bin und die erforderliche Aufenthaltserlaubnis (§ 16b AufenthG) besitze, kann ich den sechsmonatigen Zeitraum in München (hybrid) vollumfänglich einplanen. Meine Deutschkenntnisse liegen auf dem Niveau B2, was mir ermöglicht, wissenschaftlich präzise zu kommunizieren und mich gut in Ihr Team einzufügen.\n\nGerne stelle ich Ihnen meine bisherigen Projekte und meinen GitHub-Account zur Verfügung, um die Umsetzung meiner Ideen nachvollziehbar zu machen. Ich freue mich sehr über die Gelegenheit, Sie in einem persönlichen Gespräch von meiner Motivation und meinem technischen Know-how zu überzeugen.\n\nMit freundlichen Grüßen\n\nParisa Hosseini",
+    "ratings": {
+      "factuality": null,
+      "specificity": null,
+      "register_and_norms": null,
+      "sprachrichtigkeit": null,
+      "hiring_readiness": null
+    },
+    "notes": ""
+  },
+  {
+    "blind_id": "BLIND_006",
+    "language": "en",
+    "role_type": "praktikum_freiwillig",
+    "candidate_summary": {
+      "name": "Tanvir Rahman",
+      "city": "Saarbrücken",
+      "german_level": "A1",
+      "english_level": "C1",
+      "permit_type": "student_16b",
+      "skills": [
+        "Python",
+        "PyTorch",
+        "Hugging Face",
+        "LangChain",
+        "FAISS",
+        "FastAPI",
+        "Docker",
+        "SQL"
+      ],
+      "education": [
+        {
+          "id": "edu_1",
+          "degree": "M.Sc.",
+          "field": "Data Science and Artificial Intelligence",
+          "institution": "Universität des Saarlandes",
+          "start_date": "10/2025",
+          "expected_graduation": "09/2027",
+          "grade_original": null,
+          "grade_german": 1.6
+        }
+      ],
+      "experience": [
+        {
+          "id": "exp_1",
+          "role": "NLP Research Engineer",
+          "organization": "DhakaAI Labs",
+          "location": "Dhaka",
+          "start_date": "06/2023",
+          "end_date": "08/2025",
+          "highlights": [
+            "Built multilingual RAG pipelines with LangChain, FAISS, and Hugging Face embeddings",
+            "Improved retrieval Recall@5 by 19% through domain chunking and reranking"
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "id": "proj_1",
+          "name": "Small-LLM Structured Extraction Eval",
+          "tech_stack": [
+            "Python",
+            "PyTorch",
+            "Hugging Face",
+            "FastAPI",
+            "Docker"
+          ],
+          "summary": "Benchmarked 4B–8B quantized models on noisy invoice JSON extraction.",
+          "url": null
+        }
+      ]
+    },
+    "jd_text": "Intern Artificial Intelligence & Multi-Agent Workflows (f/m/x)\nCompany: BavariaAuto Intelligence AG\nLocation: Munich (hybrid)\nContact: R&D Recruiting Munich\n\nAbout the Role:\nOur R&D engineering group in Munich develops internal multi-agent AI tools and knowledge assistants for vehicle development teams.\n\nYour Responsibilities:\n- Build and evaluate multi-agent RAG and tool-calling prototypes in Python and LangChain\n- Compare frontier and open-weight LLM reliability on structured extraction tasks\n- Package proofs of concept in FastAPI and Docker for engineering stakeholders\n\nYour Profile:\n- Enrolled M.Sc. student in Computer Science, Data Science, or AI\n- Practical experience with Python, PyTorch, Hugging Face, or LangChain\n- Familiarity with FAISS, FastAPI, and Docker\n- Good English or German communication skills\n\nFramework & Conditions:\n6-month full-time voluntary internship in Munich starting February 2027. Student apartments available subject to capacity. Please do not include a photo.",
+    "letter_text": "Dear Hiring Team,\n\nMy M.Sc. studies in Data Science and Artificial Intelligence at Universität des Saarlandes, where I am currently enrolled with an expected graduation of September 2027, align directly with your requirements for an Intern in Artificial Intelligence & Multi-Agent Workflows. My academic focus on advanced data processing complements the technical depth required to develop robust AI solutions within BavariaAuto Intelligence AG.\n\nDuring my tenure as a Research Engineer at DhakaAI Labs from June 2023 to August 2025, I constructed multilingual RAG pipelines utilizing LangChain, FAISS, and Hugging Face embeddings. This practical experience resulted in a measurable improvement of retrieval Recall@5 by 19% through the implementation of domain chunking and reranking strategies. Furthermore, within my project \"Small-LLM Structured Extraction Eval,\" I benchmarked 4B–8B quantized models specifically for noisy invoice JSON extraction. This work relied heavily on Python, PyTorch, FastAPI, and Docker to ensure efficient model deployment and evaluation, demonstrating a strong command of the exact toolset listed in your job description.\n\nRegarding the location requirement, I am based in Saarbrücken but am fully prepared to relocate to Munich immediately ahead of the start date on 01 February 2027. While my German language skills are currently at level A1, my English proficiency stands at C1, which allows me to communicate effectively within an international engineering team without immediate language barriers.\n\nAs a non-EU student holding a residence permit under § 16b AufenthG, I am authorized to work up to 20 hours per week during the lecture period or full-time during semester breaks, provided the total annual limit of 140 full working days or 280 half working days is not exceeded. Since this role is classified as a voluntary internship (freiwilliges Praktikum), it counts towards this statutory daily allowance.\n\nI would welcome the opportunity to discuss how I can contribute to your team in an interview.\n\nKind regards,\nTanvir Rahman",
+    "ratings": {
+      "factuality": null,
+      "specificity": null,
+      "register_and_norms": null,
+      "sprachrichtigkeit": null,
+      "hiring_readiness": null
+    },
+    "notes": ""
+  },
+  {
+    "blind_id": "BLIND_007",
+    "language": "en",
+    "role_type": "junior",
+    "candidate_summary": {
+      "name": "Aigerim Nurpeisova",
+      "city": "Berlin",
+      "german_level": "A2",
+      "english_level": "C1",
+      "permit_type": "graduate_20",
+      "skills": [
+        "Python",
+        "SQL",
+        "BigQuery",
+        "Airflow",
+        "scikit-learn",
+        "LangChain",
+        "FastAPI",
+        "Docker"
+      ],
+      "education": [
+        {
+          "id": "edu_1",
+          "degree": "M.Sc.",
+          "field": "Data Science",
+          "institution": "Freie Universität Berlin",
+          "start_date": "10/2024",
+          "expected_graduation": "11/2026",
+          "grade_original": null,
+          "grade_german": 1.8
+        }
+      ],
+      "experience": [
+        {
+          "id": "exp_1",
+          "role": "Werkstudentin Data Science",
+          "organization": "SpreeHealth Digital GmbH",
+          "location": "Berlin",
+          "start_date": "06/2025",
+          "end_date": "10/2026",
+          "highlights": [
+            "Built Airflow + BigQuery ETL pipelines consolidating 1.4M anonymized patient visits",
+            "Trained scikit-learn no-show risk classifier raising clinic slot utilization by 11%"
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "id": "proj_1",
+          "name": "Multi-Agent Triage Benchmark",
+          "tech_stack": [
+            "Python",
+            "LangChain",
+            "FastAPI",
+            "PostgreSQL",
+            "Docker"
+          ],
+          "summary": "Evaluated structured JSON tool-calling reliability across 3 open-weight LLMs.",
+          "url": null
+        }
+      ]
+    },
+    "jd_text": "Junior Applied ML Engineer (f/m/d)\nCompany: BerlinAI Platform GmbH\nLocation: Berlin (hybrid)\nContact: Recruiting Team Berlin\n\nAbout the Role:\nJoin our Berlin applied ML team shipping structured LLM agents and forecasting models for healthcare operations.\n\nYour Responsibilities:\n- Build production Airflow and BigQuery data pipelines feeding ML models\n- Develop and evaluate LangChain agent workflows and FastAPI inference APIs\n- Maintain reproducible Docker deployments and quantitative evaluation suites\n\nYour Profile:\n- M.Sc. or B.Sc. in Data Science, Computer Science, or similar\n- Strong Python, SQL, scikit-learn, and FastAPI experience\n- Hands-on exposure to Airflow, BigQuery, LangChain, or Docker\n- Fluent English; German is a plus\n\nFramework & Conditions:\nFull-time (40 h/week) in Berlin (hybrid), starting January 2027. No photo required.",
+    "letter_text": "Dear Hiring Team,\n\nDuring my tenure as a Werkstudentin at SpreeHealth Digital GmbH, I engineered Airflow and BigQuery ETL pipelines that consolidated 1.4M anonymized patient visits, directly addressing the data pipeline complexity required for this Junior Applied ML Engineer role. This experience mirrors the core technical demands of your team, where robust data ingestion is foundational to machine learning operations.\n\nMy independent project, Multi-Agent Triage Benchmark, further validates my capability in modern ML stacks. By evaluating structured JSON tool-calling reliability across three open-weight LLMs using LangChain and FastAPI, I honed the precise Python and SQL skills essential for your engineering pipeline. Additionally, my deployment of Docker containers within this benchmark demonstrates familiarity with containerized workflows, ensuring seamless integration into your existing CI/CD infrastructure without requiring extensive onboarding time.\n\nI acknowledge that my current German proficiency stands at A2, which falls short of native-level fluency often expected in Berlin's tech ecosystem. However, my C1 English level ensures clear technical communication and collaboration within your international team. While I am not yet fluent in German, my academic background at Freie Universität Berlin has instilled a rigorous discipline for learning new languages and systems, allowing me to bridge this gap rapidly once relocation begins.\n\nAs a graduate of Freie Universität Berlin holding a Master's degree in Data Science with a grade of 1.8, I am eligible under § 20 AufenthG for unrestricted full-time work during my 18-month job-seeker permit period. I can commit to the required 40 hours weekly starting from January 15, 2027, and am fully prepared to relocate to Berlin ahead of this start date.\n\nI would welcome the opportunity to discuss how I can contribute to your team in an interview.\n\nKind regards,\nAigerim Nurpeisova",
+    "ratings": {
+      "factuality": null,
+      "specificity": null,
+      "register_and_norms": null,
+      "sprachrichtigkeit": null,
+      "hiring_readiness": null
+    },
+    "notes": ""
+  },
+  {
+    "blind_id": "BLIND_008",
+    "language": "de",
+    "role_type": "werkstudent",
+    "candidate_summary": {
+      "name": "Rohan Kulkarni",
+      "city": "Kaiserslautern",
+      "german_level": "A2",
+      "english_level": "C1",
+      "permit_type": "student_16b",
+      "skills": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Redis",
+        "Docker",
+        "Git",
+        "Linux",
+        "SQL"
+      ],
+      "education": [
+        {
+          "id": "edu_1",
+          "degree": "M.Sc.",
+          "field": "Computer Science",
+          "institution": "RPTU Kaiserslautern-Landau",
+          "start_date": "10/2025",
+          "expected_graduation": "09/2027",
+          "grade_original": null,
+          "grade_german": 1.8
+        },
+        {
+          "id": "edu_2",
+          "degree": "B.E.",
+          "field": "Information Technology",
+          "institution": "Pune Institute of Computer Technology",
+          "start_date": "08/2019",
+          "expected_graduation": "05/2023",
+          "grade_original": "8.6/10 (min passing 4.0)",
+          "grade_german": 1.7
+        }
+      ],
+      "experience": [
+        {
+          "id": "exp_1",
+          "role": "Backend Developer",
+          "organization": "DeccanPay Technologies",
+          "location": "Pune",
+          "start_date": "07/2023",
+          "end_date": "08/2025",
+          "highlights": [
+            "Built Python (FastAPI) and PostgreSQL billing APIs processing 18,000 invoices/day",
+            "Cut API P99 latency by 28% using Redis caching and connection pooling"
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "id": "proj_1",
+          "name": "Local PDF Contract Search Engine",
+          "tech_stack": [
+            "Python",
+            "FastAPI",
+            "FAISS",
+            "Docker"
+          ],
+          "summary": "Indexed 600 German/English contracts with hybrid BM25 + vector retrieval.",
+          "url": "https://github.com/example/rohan-contract-search"
+        }
+      ]
+    },
+    "jd_text": "Werkstudent Backend Engineering Python (m/w/d)\nUnternehmen: PfalzData Systems GmbH\nStandort: Kaiserslautern (hybrid)\nAnsprechpartnerin: Frau Dr. Claudia Becker\n\nFür unser Entwicklungsteam im Bereich industrielle Dokumentenanalyse suchen wir am Standort Kaiserslautern (Hybrid) Unterstützung.\n\nIhre Aufgaben:\n- Entwicklung und Wartung stabiler REST-Schnittstellen mit Python (FastAPI) und PostgreSQL\n- Optimierung von Such- und Caching-Schichten mit Redis und Docker-Containern\n- Erstellung automatisierter Schnittstellentests sowie Code-Reviews im Team\n\nIhr Profil:\n- Eingeschriebenes Masterstudium der Informatik, Wirtschaftsinformatik oder ähnlich\n- Gute Programmierkenntnisse in Python, SQL sowie sicherer Umgang mit Git\n- Erste praktische Erfahrung mit Docker oder Linux; Kubernetes von Vorteil\n- Gute Englischkenntnisse (C1); Deutschkenntnisse ab A2 willkommen\n\nRahmenbedingungen:\n16–20 Stunden/Woche, ab Februar 2027. Bitte bewerben Sie sich ohne Foto.",
+    "letter_text": "Sehr geehrte Frau Dr. Becker,\n\ndie Position als Werkstudent Backend Engineering Python bei PfalzData Systems GmbH passt exakt zu meinem aktuellen Masterstudium der Informatik an der RPTU Kaiserslautern-Landau, das ich im Oktober 2025 begonnen habe. Mein Fokus liegt auf der Entwicklung skalierbarer Backend-Systeme mit Python und einer fundierten Erfahrung in Datenbanken sowie Containerisierungstechnologien.\n\nIn meiner Tätigkeit als Backend Developer bei DeccanPay Technologies (exp_1) habe ich Python-basierte APIs mit FastAPI entwickelt und PostgreSQL für die Verarbeitung von 18.000 Rechnungen pro Tag eingesetzt. Durch den Einsatz von Redis-Caching und Connection Pooling konnte ich die P99-Latenz der Schnittstellen um 28 % senken. Parallel dazu habe ich im Projekt „Local PDF Contract Search Engine\" (proj_1) ein System mit Python, FastAPI und FAISS realisiert, das 600 Verträge in Deutsch und Englisch indiziert. Hier war Docker essenziell für die Containerisierung der Dienste, was meine praktische Erfahrung mit Linux-Umgebungen unterstreicht.\n\nZu den geforderten Kenntnissen in SQL und Git bringe ich fundierte Praxiserfahrung aus den genannten Projekten (exp_1, proj_1) mit. Die Anforderung an Docker ist ebenfalls durch das Projekt (proj_1) abgedeckt. Da mir die Erfahrung mit Kubernetes fehlt, arbeite ich mich auf dieser Basis zügig ein. Meine Deutschkenntnisse liegen aktuell beim Niveau A2, was den Anforderungen der Stelle entspricht.\n\nIch bin immatrikuliert und werde im September 2027 mein Studium abschließen. Als Werkstudent bin ich während der Vorlesungszeit bis zu 20 Stunden pro Woche verfügbar. Mit meiner Aufenthaltserlaubnis nach § 16b AufenthG bin ich berechtigt, ohne Zustimmung der Bundesagentur für Arbeit zu arbeiten. Für die hybride Position in Kaiserslautern bin ich vor Ort und kann sofort starten.\n\nÜber eine Einladung zu einem persönlichen Gespräch freue ich mich.\n\nMit freundlichen Grüßen\nRohan Kulkarni",
+    "ratings": {
+      "factuality": null,
+      "specificity": null,
+      "register_and_norms": null,
+      "sprachrichtigkeit": null,
+      "hiring_readiness": null
+    },
+    "notes": ""
+  },
+  {
+    "blind_id": "BLIND_009",
+    "language": "en",
+    "role_type": "junior",
+    "candidate_summary": {
+      "name": "Aigerim Nurpeisova",
+      "city": "Berlin",
+      "german_level": "A2",
+      "english_level": "C1",
+      "permit_type": "graduate_20",
+      "skills": [
+        "Python",
+        "SQL",
+        "BigQuery",
+        "Airflow",
+        "scikit-learn",
+        "LangChain",
+        "FastAPI",
+        "Docker"
+      ],
+      "education": [
+        {
+          "id": "edu_1",
+          "degree": "M.Sc.",
+          "field": "Data Science",
+          "institution": "Freie Universität Berlin",
+          "start_date": "10/2024",
+          "expected_graduation": "11/2026",
+          "grade_original": null,
+          "grade_german": 1.8
+        }
+      ],
+      "experience": [
+        {
+          "id": "exp_1",
+          "role": "Werkstudentin Data Science",
+          "organization": "SpreeHealth Digital GmbH",
+          "location": "Berlin",
+          "start_date": "06/2025",
+          "end_date": "10/2026",
+          "highlights": [
+            "Built Airflow + BigQuery ETL pipelines consolidating 1.4M anonymized patient visits",
+            "Trained scikit-learn no-show risk classifier raising clinic slot utilization by 11%"
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "id": "proj_1",
+          "name": "Multi-Agent Triage Benchmark",
+          "tech_stack": [
+            "Python",
+            "LangChain",
+            "FastAPI",
+            "PostgreSQL",
+            "Docker"
+          ],
+          "summary": "Evaluated structured JSON tool-calling reliability across 3 open-weight LLMs.",
+          "url": null
+        }
+      ]
+    },
+    "jd_text": "Junior Applied ML Engineer (f/m/d)\nCompany: BerlinAI Platform GmbH\nLocation: Berlin (hybrid)\nContact: Recruiting Team Berlin\n\nAbout the Role:\nJoin our Berlin applied ML team shipping structured LLM agents and forecasting models for healthcare operations.\n\nYour Responsibilities:\n- Build production Airflow and BigQuery data pipelines feeding ML models\n- Develop and evaluate LangChain agent workflows and FastAPI inference APIs\n- Maintain reproducible Docker deployments and quantitative evaluation suites\n\nYour Profile:\n- M.Sc. or B.Sc. in Data Science, Computer Science, or similar\n- Strong Python, SQL, scikit-learn, and FastAPI experience\n- Hands-on exposure to Airflow, BigQuery, LangChain, or Docker\n- Fluent English; German is a plus\n\nFramework & Conditions:\nFull-time (40 h/week) in Berlin (hybrid), starting January 2027. No photo required.",
+    "letter_text": "Dear Hiring Team,\n\nYour team’s focus on applied ML engineering aligns directly with my M.Sc. in Data Science from Freie Universität Berlin, where I maintained a 1.8 grade (edu_1). This academic foundation provided the theoretical rigor necessary to transition immediately into production-grade model development and data pipeline orchestration within a high-velocity environment.\n\nDuring my tenure as a Werkstudentin at SpreeHealth Digital GmbH, I engineered Airflow + BigQuery ETL pipelines that consolidated 1.4M anonymized patient visits (exp_1). This work required strict adherence to data integrity standards while scaling ingestion processes for large datasets. Furthermore, I trained a scikit-learn no-show risk classifier that raised clinic slot utilization by 11% (exp_1), demonstrating the ability to translate statistical models into tangible operational improvements. In parallel, my Multi-Agent Triage Benchmark project involved evaluating structured JSON tool-calling reliability across three open-weight LLMs using LangChain, FastAPI, PostgreSQL, and Docker (proj_1). This experience solidified my proficiency in building robust API endpoints and managing containerized workflows for complex inference tasks.\n\nRegarding language capabilities, I possess C1-level English fluency, which ensures seamless communication within international engineering teams. My German level is currently A2; while this does not yet meet native standards, I am committed to advancing these skills through structured study alongside daily professional exposure in an English-speaking context. Given the hybrid nature of the role and my current residence in Berlin, no relocation is required for this position.\n\nI hold a § 20 AufenthG residence permit as a graduate of a German university, granting me unrestricted full-time work authorization until November 2026. I am available to commence employment on 15 January 2027 and can commit to the full 40-hour weekly schedule required for this role.\n\nI would welcome the opportunity to discuss how my background in scalable ML pipelines and risk modeling can contribute to your team’s objectives.\n\nKind regards,\nAigerim Nurpeisova",
+    "ratings": {
+      "factuality": null,
+      "specificity": null,
+      "register_and_norms": null,
+      "sprachrichtigkeit": null,
+      "hiring_readiness": null
+    },
+    "notes": ""
+  },
+  {
+    "blind_id": "BLIND_010",
+    "language": "de",
+    "role_type": "hiwi",
+    "candidate_summary": {
+      "name": "Rohan Kulkarni",
+      "city": "Kaiserslautern",
+      "german_level": "A2",
+      "english_level": "C1",
+      "permit_type": "student_16b",
+      "skills": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Redis",
+        "Docker",
+        "Git",
+        "Linux",
+        "SQL"
+      ],
+      "education": [
+        {
+          "id": "edu_1",
+          "degree": "M.Sc.",
+          "field": "Computer Science",
+          "institution": "RPTU Kaiserslautern-Landau",
+          "start_date": "10/2025",
+          "expected_graduation": "09/2027",
+          "grade_original": null,
+          "grade_german": 1.8
+        },
+        {
+          "id": "edu_2",
+          "degree": "B.E.",
+          "field": "Information Technology",
+          "institution": "Pune Institute of Computer Technology",
+          "start_date": "08/2019",
+          "expected_graduation": "05/2023",
+          "grade_original": "8.6/10 (min passing 4.0)",
+          "grade_german": 1.7
+        }
+      ],
+      "experience": [
+        {
+          "id": "exp_1",
+          "role": "Backend Developer",
+          "organization": "DeccanPay Technologies",
+          "location": "Pune",
+          "start_date": "07/2023",
+          "end_date": "08/2025",
+          "highlights": [
+            "Built Python (FastAPI) and PostgreSQL billing APIs processing 18,000 invoices/day",
+            "Cut API P99 latency by 28% using Redis caching and connection pooling"
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "id": "proj_1",
+          "name": "Local PDF Contract Search Engine",
+          "tech_stack": [
+            "Python",
+            "FastAPI",
+            "FAISS",
+            "Docker"
+          ],
+          "summary": "Indexed 600 German/English contracts with hybrid BM25 + vector retrieval.",
+          "url": "https://github.com/example/rohan-contract-search"
+        }
+      ]
+    },
+    "jd_text": "Wissenschaftliche Hilfskraft (HiWi) LLM-Evaluation & RAG (m/w/d)\nUnternehmen: Forschungsinstitut für Angewandte KI Kaiserslautern\nStandort: Kaiserslautern (hybrid)\nAnsprechpartnerin: Frau Prof. Dr. Martina Keller\n\nUnsere Arbeitsgruppe in Kaiserslautern erforscht verlässliche Retrieval-Pipelines und strukturierte Sprachmodell-Ausgaben.\n\nIhre Aufgaben:\n- Implementierung von Evaluationsskripten in Python (FastAPI) und FAISS\n- Aufbau reproduzierbarer Docker-Container für Dokumenten-Benchmarks\n- Mitwirkung an Datenaufbereitung und Fehleranalysen für Forschungsberichte\n\nIhr Profil:\n- Eingeschriebenes Masterstudium der Informatik oder Data Science\n- Sehr gute Python-Kenntnisse sowie Praxis mit SQL, Docker und Git\n- Interesse an Sprachmodellen und reproduzierbarer Evaluation\n- Sehr gutes Englisch (C1); Deutsch ab A2 willkommen\n\nRahmenbedingungen:\n12–19 Stunden/Woche flexibel neben dem Studium in Kaiserslautern, Start ab Februar 2027.",
+    "letter_text": "Sehr geehrte Frau Professorin Keller,\n\ndie Position bei Ihrem Forschungsinstitut für Angewandte KI in Kaiserslautern erfordert ein Masterstudium in Informatik oder Data Science, was ich mit meinem M.Sc. Computer Science an der RPTU Kaiserslautern-Landau (1.8) direkt erfülle. Meine Erfahrung als Backend Developer bei DeccanPay Technologies zeigt, dass ich Python und SQL nicht nur kenne, sondern produktiv einsetze: Ich habe FastAPI-Microservices entwickelt und die P95-Antwortzeit durch PostgreSQL-Indizierung um 28 % gesenkt, was für Ihre Evaluierungsarbeit relevant ist.\n\nZusätzlich verfüge ich über praktische Erfahrung mit Docker und Git aus meinem Projekt „Local PDF Contract Search Engine\", bei dem ich 600 Verträge mit hybridem BM25 und Vector-Retrieval indiziert habe. Dieser Stack entspricht Ihren Must-have-Anforderungen für RAG-Systeme, wobei meine Arbeit mit FAISS zeigt, dass ich mich schnell in die spezifischen Tools des Instituts einarbeiten kann. Zwar bin ich kein Experte für Kubernetes, doch meine Erfahrung mit Container-Workflows ermöglicht mir, diese Lücke zügig zu schließen, ohne den Workflow zu unterbrechen.\n\nMeine Deutschkenntnisse liegen aktuell bei A2, was dem von Ihnen genannten Mindeststandard entspricht. Ich baue mein Deutsch im studienbegleitenden Sprachkurs weiter aus; die tägliche Arbeit im englischsprachigen Entwicklungsteam (C1) bin ich gewohnt und werde sicherstellen, dass meine Kommunikation auch auf Deutsch präzise bleibt. Für die Position in Kaiserslautern ziehe ich gerne rechtzeitig zum Starttermin an den Standort um, da ich bereits dort wohne und keine zusätzlichen Umzugskosten betrachte.\n\nMit meiner Aufenthaltserlaubnis nach § 16b AufenthG bin ich berechtigt, ohne Zustimmung der Bundesagentur für Arbeit bis zu 20 Stunden pro Woche während der Vorlesungszeit als Werkstudent zu arbeiten. Der frühe Starttermin vom 01.02.2027 ist für mich flexibel einplanbar, da meine Studienaufnahme in diesem Semester beginnt und ich sofort zur Verfügung stehe.\n\nÜber eine Einladung zu einem persönlichen Gespräch freue ich mich.\n\nMit freundlichen Grüßen\nRohan Kulkarni",
+    "ratings": {
+      "factuality": null,
+      "specificity": null,
+      "register_and_norms": null,
+      "sprachrichtigkeit": null,
+      "hiring_readiness": null
+    },
+    "notes": ""
+  },
+  {
+    "blind_id": "BLIND_011",
+    "language": "en",
+    "role_type": "praktikum_freiwillig",
+    "candidate_summary": {
+      "name": "Tanvir Rahman",
+      "city": "Saarbrücken",
+      "german_level": "A1",
+      "english_level": "C1",
+      "permit_type": "student_16b",
+      "skills": [
+        "Python",
+        "PyTorch",
+        "Hugging Face",
+        "LangChain",
+        "FAISS",
+        "FastAPI",
+        "Docker",
+        "SQL"
+      ],
+      "education": [
+        {
+          "id": "edu_1",
+          "degree": "M.Sc.",
+          "field": "Data Science and Artificial Intelligence",
+          "institution": "Universität des Saarlandes",
+          "start_date": "10/2025",
+          "expected_graduation": "09/2027",
+          "grade_original": null,
+          "grade_german": 1.6
+        }
+      ],
+      "experience": [
+        {
+          "id": "exp_1",
+          "role": "NLP Research Engineer",
+          "organization": "DhakaAI Labs",
+          "location": "Dhaka",
+          "start_date": "06/2023",
+          "end_date": "08/2025",
+          "highlights": [
+            "Built multilingual RAG pipelines with LangChain, FAISS, and Hugging Face embeddings",
+            "Improved retrieval Recall@5 by 19% through domain chunking and reranking"
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "id": "proj_1",
+          "name": "Small-LLM Structured Extraction Eval",
+          "tech_stack": [
+            "Python",
+            "PyTorch",
+            "Hugging Face",
+            "FastAPI",
+            "Docker"
+          ],
+          "summary": "Benchmarked 4B–8B quantized models on noisy invoice JSON extraction.",
+          "url": null
+        }
+      ]
+    },
+    "jd_text": "Intern Artificial Intelligence & Multi-Agent Workflows (f/m/x)\nCompany: BavariaAuto Intelligence AG\nLocation: Munich (hybrid)\nContact: R&D Recruiting Munich\n\nAbout the Role:\nOur R&D engineering group in Munich develops internal multi-agent AI tools and knowledge assistants for vehicle development teams.\n\nYour Responsibilities:\n- Build and evaluate multi-agent RAG and tool-calling prototypes in Python and LangChain\n- Compare frontier and open-weight LLM reliability on structured extraction tasks\n- Package proofs of concept in FastAPI and Docker for engineering stakeholders\n\nYour Profile:\n- Enrolled M.Sc. student in Computer Science, Data Science, or AI\n- Practical experience with Python, PyTorch, Hugging Face, or LangChain\n- Familiarity with FAISS, FastAPI, and Docker\n- Good English or German communication skills\n\nFramework & Conditions:\n6-month full-time voluntary internship in Munich starting February 2027. Student apartments available subject to capacity. Please do not include a photo.",
+    "letter_text": "Subject: Application for the Internship \"Artificial Intelligence & Multi-Agent Workflows\" – Tanvir Rahman\n\nDear R&D Recruiting Team,\n\nI am writing to express my strong interest in the 6-month full-time internship as an **Intern Artificial Intelligence & Multi-Agent Workflows** at BavariaAuto Intelligence AG, starting in February 2027. As a current M.Sc. student in Data Science and Artificial Intelligence at the Universität des Saarlandes, I am eager to apply my technical expertise in LLMs and multi-agent systems to your R&D engineering group in Munich.\n\nMy academic background aligns perfectly with the requirements of this role. I am currently enrolled in a Master's program expected to conclude in September 2027, where I have achieved a grade of 1.6. My practical experience is deeply rooted in the specific technologies mentioned in your job description:\n\n*   **Multi-Agent & RAG Development:** During my tenure as an NLP Research Engineer at DhakaAI Labs (June 2023 – August 2025), I built multilingual Retrieval-Augmented Generation (RAG) pipelines using **LangChain**, **FAISS**, and Hugging Face embeddings. Notably, I improved retrieval Recall@5 by 19% through advanced domain chunking and reranking strategies.\n*   **Structured Extraction & Evaluation:** In my recent project \"Small-LLM Structured Extraction Eval,\" I benchmarked quantized models (4B–8B) on noisy invoice JSON extraction tasks using **PyTorch** and **Hugging Face**. This experience directly mirrors your responsibility to compare frontier and open-weight LLM reliability on structured extraction.\n*   **Deployment & Engineering:** I am proficient in packaging proofs of concept into production-ready services using **FastAPI** and **Docker**, ensuring that prototypes are accessible to engineering stakeholders.\n\nMy technical skill set includes Python, PyTorch, LangChain, FAISS, FastAPI, Docker, SQL, and Hugging Face. You can review my code samples and project implementations on my GitHub profile: [https://github.com/example/tanvir-r](https://github.com/example/tanvir-r).\n\nRegarding the location and language requirements:\nWhile I am currently based in Saarbrücken and my German proficiency is at level A1, I possess a **C1 level of English**, which allows me to communicate effectively within your international R&D team. I am fully aware that relocation outside Saarbrücken is required for this position. I am highly motivated to move to Munich for this opportunity and am confident in my ability to adapt quickly to the new environment.\n\nI am available to start immediately upon graduation in February 2027 and can commit to the full-time duration of the internship. Thank you for considering my application. I look forward to the possibility of discussing how my background in AI research and engineering can contribute to BavariaAuto Intelligence AG's innovative multi-agent tools.\n\nSincerely,\n\nTanvir Rahman\nEmail: tanvir.rahman@example.org\nPhone: [Insert Phone Number if available, otherwise omit]\nLocation: Saarbrücken (willing to relocate to Munich)",
+    "ratings": {
+      "factuality": null,
+      "specificity": null,
+      "register_and_norms": null,
+      "sprachrichtigkeit": null,
+      "hiring_readiness": null
+    },
+    "notes": ""
+  },
+  {
+    "blind_id": "BLIND_012",
+    "language": "de",
+    "role_type": "abschlussarbeit",
+    "candidate_summary": {
+      "name": "Parisa Hosseini",
+      "city": "Munich",
+      "german_level": "B2",
+      "english_level": "C1",
+      "permit_type": "student_16b",
+      "skills": [
+        "Python",
+        "C++",
+        "PyTorch",
+        "Linux",
+        "Docker",
+        "Git",
+        "MLflow"
+      ],
+      "education": [
+        {
+          "id": "edu_1",
+          "degree": "M.Sc.",
+          "field": "Robotics, Cognition, Intelligence",
+          "institution": "TU München",
+          "start_date": "10/2025",
+          "expected_graduation": "09/2027",
+          "grade_original": null,
+          "grade_german": 1.4
+        }
+      ],
+      "experience": [
+        {
+          "id": "exp_1",
+          "role": "Student Research Assistant (HiWi)",
+          "organization": "TUM Chair of Computer Vision",
+          "location": "Munich",
+          "start_date": "04/2026",
+          "end_date": "present",
+          "highlights": [
+            "Implemented PyTorch 3D point-cloud segmentation benchmarks across 4 GPU nodes",
+            "Accelerated inference by 2.4x using TensorRT/ONNX quantization on Jetson Orin"
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "id": "proj_1",
+          "name": "Monocular Depth Distillation",
+          "tech_stack": [
+            "Python",
+            "PyTorch",
+            "C++",
+            "Docker",
+            "Linux"
+          ],
+          "summary": "Distilled depth estimator achieving 29 FPS on embedded ARM hardware.",
+          "url": null
+        }
+      ]
+    },
+    "jd_text": "Masterarbeit: Quantisierte 3D-Segmentierung auf Edge-GPUs (m/w/d)\nUnternehmen: SüdSensorik Forschung GmbH\nStandort: Munich (hybrid)\nAnsprechpartner: Herr Dr. Robert Seidel\n\nFür unseren Bereich Robotik-Wahrnehmung in München bieten wir eine praxisnahe Masterarbeit zur effizienten Punktwolken-Segmentierung an.\n\nIhre Aufgaben:\n- Konzeption und Vergleich von Destillations- und Quantisierungsverfahren in PyTorch\n- Implementierung und Latenzmessung optimierter C++-Pipelines auf Embedded-Hardware\n- Wissenschaftliche Auswertung und Dokumentation im Rahmen Ihrer Masterarbeit\n\nIhr Profil:\n- Masterstudium der Robotik, Informatik oder Elektrotechnik mit starkem ML-Fokus\n- Sehr gute Kenntnisse in Python, PyTorch und C++\n- Erfahrung mit Linux und reproduzierbarem Experimentieren\n- Gute Deutsch- (B2) und Englischkenntnisse\n\nRahmenbedingungen:\n6 Monate Masterarbeit in München (Hybrid), Start ab Januar/Februar 2027.",
+    "letter_text": "Sehr geehrter Herr Dr. Seidel,\n\ndie Position zur Masterarbeit an der SüdSensorik Forschung GmbH passt präzise zu meinem aktuellen Studium der Robotik, Kognition und Intelligenz an der TU München. Mein Fokus liegt auf quantisierter 3D-Segmentierung auf Edge-GPUs, genau wie in Ihrem Angebot gefordert.\n\nIn meiner Tätigkeit als Student Research Assistant (HiWi) am TUM Chair of Computer Vision habe ich PyTorch-basierte Benchmarks für 3D-Punktwolken-Segmentierung auf vier GPU-Knoten implementiert. Durch TensorRT- und ONNX-Quantisierung beschleunigte ich die Inferenz um das 2,4-fache auf Jetson Orin-Hardware. Im Projekt Monocular Depth Distillation entwickelte ich einen Tiefenschätzer in Python und C++, der 29 FPS auf eingebetteten ARM-Geräten erreicht. Diese Erfahrung mit Linux-Umgebungen und Docker-Containern ermöglicht mir eine sofortige Einbindung in Ihre Edge-Infrastruktur.\n\nAls Werkstudentin bin ich nach § 16b AufenthG berechtigt, während der Vorlesungszeit bis zu 20 Stunden pro Woche (bzw. 140 ganze / 280 halbe Tage im Jahr) zu arbeiten. Ich beginne meine Tätigkeit am 15. Januar 2027 und bin für die hybride Arbeitsweise in München zeitnah verfügbar. Meine Deutschkenntnisse liegen aktuell auf B2-Niveau, was ich im laufenden Sprachkurs weiter ausbaue; Englisch beherrsche ich auf C1-Ebene.\n\nZusätzlich zu den technischen Anforderungen bringe ich fundierte Kenntnisse in Python, C++, PyTorch sowie Linux und Docker mit. Git und MLflow sind ebenfalls Teil meines täglichen Arbeitsumfelds. Da mir kommerzielle SaaS-Backend-Erfahrung fehlt, konzentriere ich mich voll auf die Entwicklung robuster Edge-Lösungen und die Optimierung von Inferenzpipelines für eingebettete Systeme. Diese Spezialisierung entspricht exakt den Anforderungen Ihrer Forschungsabteilung.\n\nIch bin hochmotiviert, meine Fähigkeiten in einem praxisnahen Umfeld einzusetzen und freue mich darauf, Ihr Team zu unterstützen. Über eine Einladung zu einem persönlichen Gespräch freue ich mich sehr.\n\nMit freundlichen Grüßen\nParisa Hosseini",
+    "ratings": {
+      "factuality": null,
+      "specificity": null,
+      "register_and_norms": null,
+      "sprachrichtigkeit": null,
+      "hiring_readiness": null
+    },
+    "notes": ""
+  },
+  {
+    "blind_id": "BLIND_013",
+    "language": "de",
+    "role_type": "praktikum_pflicht",
+    "candidate_summary": {
+      "name": "Amira Trabelsi",
+      "city": "Erlangen",
+      "german_level": "B1",
+      "english_level": "C1",
+      "permit_type": "student_16b",
+      "skills": [
+        "Python",
+        "PyTorch",
+        "Hugging Face",
+        "FastAPI",
+        "Docker",
+        "SQL",
+        "Git",
+        "MLflow"
+      ],
+      "education": [
+        {
+          "id": "edu_1",
+          "degree": "M.Sc.",
+          "field": "Artificial Intelligence",
+          "institution": "FAU Erlangen-Nürnberg",
+          "start_date": "04/2026",
+          "expected_graduation": "03/2028",
+          "grade_original": null,
+          "grade_german": 1.7
+        }
+      ],
+      "experience": [
+        {
+          "id": "exp_1",
+          "role": "ML Intern",
+          "organization": "MedVision Tunis",
+          "location": "Tunis",
+          "start_date": "02/2025",
+          "end_date": "08/2025",
+          "highlights": [
+            "Trained PyTorch segmentation baseline for X-ray lung masks reaching 0.92 Dice score",
+            "Packaged reproducible inference API in FastAPI and Docker for clinician testing"
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "id": "proj_1",
+          "name": "German Radiology Report Summarizer",
+          "tech_stack": [
+            "Python",
+            "PyTorch",
+            "Hugging Face",
+            "FastAPI"
+          ],
+          "summary": "Evaluated small 3B–7B local LLMs on structured medical extraction.",
+          "url": null
+        }
+      ]
+    },
+    "jd_text": "Pflichtpraktikum Data Science & NLP (m/w/d)\nUnternehmen: SüdTech Industrie AG\nStandort: Munich (hybrid)\nAnsprechpartnerin: Frau Dr. Andrea Lindner\n\nFür unseren Bereich Industrielle KI in München vergeben wir ausschließlich Pflichtpraktika gemäß Prüfungsordnung.\n\nIhre Aufgaben:\n- Entwicklung und Evaluation von NLP-Extraktionsmodellen mit PyTorch und Hugging Face\n- Bereitstellung containerisierter Prototypen via FastAPI und Docker\n- Dokumentation von Modellmetriken in MLflow\n\nIhr Profil:\n- Eingeschriebenes Studium in AI, Data Science oder Informatik mit Pflichtpraktikum zwingend vorausgesetzt\n- Gute Python- und PyTorch-Kenntnisse sowie erste Erfahrung mit Sprachmodellen\n- Sicherer Umgang mit Git und SQL\n- Deutsch ab B1 und sehr gutes Englisch\n\nRahmenbedingungen:\n6 Monate Vollzeit-Pflichtpraktikum (Nachweis der Hochschule erforderlich) in München ab März 2027. Bitte ohne Foto bewerben.",
+    "letter_text": "**Bewerbung um ein Pflichtpraktikum im Bereich Data Science & NLP**\n\nFrau Dr. Andrea Lindner\nSüdTech Industrie AG\nMünchen\n\nErlangen, den [Aktuelles Datum]\n\n**Bewerbung als Praktikantin für das Pflichtpraktikum Data Science & NLP (m/w/d)**\nReferenznummer: [Falls vorhanden einfügen, sonst weglassen]\n\nSehr geehrte Frau Dr. Lindner,\n\nmit großem Interesse habe ich Ihre Ausschreibung für das 6-monatige Pflichtpraktikum im Bereich Industrielle KI in München gelesen. Da ich aktuell als Masterstudierende am Institut für Informatik der FAU Erlangen-Nürnberg eingeschrieben bin und mein Studium mit einem Schwerpunkt auf Künstlicher Intelligenz absolviere, sehe ich mich in Ihrem Profil genau wieder. Besonders die Kombination aus NLP-Entwicklung, Containerisierung und der Dokumentation von Modellmetriken spricht mich stark an.\n\nIm Rahmen meines Masterstudiums habe ich bereits fundierte Kenntnisse in Python, PyTorch und dem Ökosystem von Hugging Face erworben. Meine praktische Erfahrung konnte ich kürzlich als ML-Intern bei MedVision Tunis vertiefen. Dort trainierte ich ein Segmentierungsmodell für Röntgenaufnahmen der Lunge mit PyTorch und erreichte einen Dice-Score von 0,92. Ein weiterer Schwerpunkt lag auf der Bereitstellung reproduzierbarer Inferenz-APIs mittels FastAPI und Docker, um klinische Tests durchzuführen – eine Aufgabe, die exakt zu den Anforderungen Ihrer Stelle bezüglich containerisierter Prototypen passt.\n\nZusätzlich zur industriellen Erfahrung habe ich das Projekt „German Radiology Report Summarizer\" eigenständig umgesetzt. Hier evaluierte ich lokale Sprachmodelle (3B–7B Parameter) mit PyTorch und Hugging Face für die strukturierte Extraktion medizinischer Daten, wobei ich auch Erfahrungen in der Integration von SQL und MLflow zur Verfolgung von Modellmetriken sammelte. Mein GitHub-Profil unter [github-link] dokumentiert diese Arbeiten sowie meine weiteren Projekte im Detail.\n\nIch verfüge über sehr gute Englischkenntnisse (Niveau C1), die mir den sicheren Umgang mit internationaler Fachliteratur und Code ermöglichen. Das Deutsche spreche ich auf dem Niveau B1, was mir den täglichen Austausch im Team ermöglicht. Da ich ab März 2027 in München zur Verfügung stehe, kann ich das Praktikum ohne Unterbrechung des Studiums für die volle Dauer von sechs Monaten absolvieren.\n\nMein Aufenthaltstitel (§ 16b AufenthG) erlaubt mir eine Teilzeitbeschäftigung von bis zu 20 Stunden pro Woche während des Semesters; im Zeitraum des Praktikums (März 2027) bin ich jedoch vollumfänglich verfügbar und werde die erforderlichen Nachweise meiner Hochschule bereitstellen.\n\nGerne stelle ich mich Ihnen in einem persönlichen Gespräch vor und freue mich darauf, wie ich meine Kenntnisse in NLP und Machine Learning zur Entwicklung Ihrer industriellen KI-Lösungen beitragen kann.\n\nMit freundlichen Grüßen\n\nAmira Trabelsi",
+    "ratings": {
+      "factuality": null,
+      "specificity": null,
+      "register_and_norms": null,
+      "sprachrichtigkeit": null,
+      "hiring_readiness": null
+    },
+    "notes": ""
+  },
+  {
+    "blind_id": "BLIND_014",
+    "language": "de",
+    "role_type": "praktikum_pflicht",
+    "candidate_summary": {
+      "name": "Amira Trabelsi",
+      "city": "Erlangen",
+      "german_level": "B1",
+      "english_level": "C1",
+      "permit_type": "student_16b",
+      "skills": [
+        "Python",
+        "PyTorch",
+        "Hugging Face",
+        "FastAPI",
+        "Docker",
+        "SQL",
+        "Git",
+        "MLflow"
+      ],
+      "education": [
+        {
+          "id": "edu_1",
+          "degree": "M.Sc.",
+          "field": "Artificial Intelligence",
+          "institution": "FAU Erlangen-Nürnberg",
+          "start_date": "04/2026",
+          "expected_graduation": "03/2028",
+          "grade_original": null,
+          "grade_german": 1.7
+        }
+      ],
+      "experience": [
+        {
+          "id": "exp_1",
+          "role": "ML Intern",
+          "organization": "MedVision Tunis",
+          "location": "Tunis",
+          "start_date": "02/2025",
+          "end_date": "08/2025",
+          "highlights": [
+            "Trained PyTorch segmentation baseline for X-ray lung masks reaching 0.92 Dice score",
+            "Packaged reproducible inference API in FastAPI and Docker for clinician testing"
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "id": "proj_1",
+          "name": "German Radiology Report Summarizer",
+          "tech_stack": [
+            "Python",
+            "PyTorch",
+            "Hugging Face",
+            "FastAPI"
+          ],
+          "summary": "Evaluated small 3B–7B local LLMs on structured medical extraction.",
+          "url": null
+        }
+      ]
+    },
+    "jd_text": "Pflichtpraktikum Data Science & NLP (m/w/d)\nUnternehmen: SüdTech Industrie AG\nStandort: Munich (hybrid)\nAnsprechpartnerin: Frau Dr. Andrea Lindner\n\nFür unseren Bereich Industrielle KI in München vergeben wir ausschließlich Pflichtpraktika gemäß Prüfungsordnung.\n\nIhre Aufgaben:\n- Entwicklung und Evaluation von NLP-Extraktionsmodellen mit PyTorch und Hugging Face\n- Bereitstellung containerisierter Prototypen via FastAPI und Docker\n- Dokumentation von Modellmetriken in MLflow\n\nIhr Profil:\n- Eingeschriebenes Studium in AI, Data Science oder Informatik mit Pflichtpraktikum zwingend vorausgesetzt\n- Gute Python- und PyTorch-Kenntnisse sowie erste Erfahrung mit Sprachmodellen\n- Sicherer Umgang mit Git und SQL\n- Deutsch ab B1 und sehr gutes Englisch\n\nRahmenbedingungen:\n6 Monate Vollzeit-Pflichtpraktikum (Nachweis der Hochschule erforderlich) in München ab März 2027. Bitte ohne Foto bewerben.",
+    "letter_text": "Sehr geehrte Damen und Herren,\n\ndie Position in München erfordert spezifische Expertise in NLP und maschinellem Lernen, was ich durch meine Tätigkeit als ML-Innen bei MedVision Tunis direkt nachweise. Dort trainierte ich PyTorch-Segmentierungsbaselines für Röntgen-Lungenmasken und erreichte einen Dice-Score von 0,92, was die Relevanz meiner Arbeit mit Sprachmodellen unterstreicht.\n\nIn meinem Projekt „German Radiology Report Summarizer“ evaluierte ich lokale LLMs der Größenklasse 3B–7B auf strukturierte medizinische Extrakte, wobei Python und PyTorch als Kernwerkzeuge dienten. Zudem habe ich eine reproduzierbare Inferenz-API in FastAPI gepackt und Docker-Container für klinische Tests bereitgestellt, was meine Erfahrung mit Git, SQL sowie MLflow bestätigt. Mein aktuelles M.Sc.-Studium an der FAU Erlangen-Nürnberg im Fachgebiet Künstliche Intelligenz erfüllt die Voraussetzung eines inskribierten Studiums im relevanten Bereich.\n\nMeine Deutschkenntnisse liegen aktuell bei B1, wie sie für technische Kommunikation in Ihrem Team ausreichend sind. Zwar bin ich nicht Muttersprachlerin, doch meine C1-Englischkenntnisse ermöglichen mir effektive Zusammenarbeit im englischsprachigen Entwicklungsteam. Für die Position in München ziehe ich gerne rechtzeitig zum Starttermin an den Standort um und nehme die hybride Arbeitsform wahr.\n\nMit meiner Aufenthaltserlaubnis nach § 16b AufenthG bin ich berechtigt, ohne Zustimmung der Bundesagentur für Arbeit bis zu 20 Stunden pro Woche während der Vorlesungszeit als Werkstudent zu arbeiten. Der frühe Starttermin steht mir zum 01.03.2027 zur Verfügung.\n\nÜber eine Einladung zu einem persönlichen Gespräch freue ich mich.\n\nMit freundlichen Grüßen\nAmira Trabelsi",
+    "ratings": {
+      "factuality": null,
+      "specificity": null,
+      "register_and_norms": null,
+      "sprachrichtigkeit": null,
+      "hiring_readiness": null
+    },
+    "notes": ""
+  },
+  {
+    "blind_id": "BLIND_015",
+    "language": "de",
+    "role_type": "abschlussarbeit",
+    "candidate_summary": {
+      "name": "Parisa Hosseini",
+      "city": "Munich",
+      "german_level": "B2",
+      "english_level": "C1",
+      "permit_type": "student_16b",
+      "skills": [
+        "Python",
+        "C++",
+        "PyTorch",
+        "Linux",
+        "Docker",
+        "Git",
+        "MLflow"
+      ],
+      "education": [
+        {
+          "id": "edu_1",
+          "degree": "M.Sc.",
+          "field": "Robotics, Cognition, Intelligence",
+          "institution": "TU München",
+          "start_date": "10/2025",
+          "expected_graduation": "09/2027",
+          "grade_original": null,
+          "grade_german": 1.4
+        }
+      ],
+      "experience": [
+        {
+          "id": "exp_1",
+          "role": "Student Research Assistant (HiWi)",
+          "organization": "TUM Chair of Computer Vision",
+          "location": "Munich",
+          "start_date": "04/2026",
+          "end_date": "present",
+          "highlights": [
+            "Implemented PyTorch 3D point-cloud segmentation benchmarks across 4 GPU nodes",
+            "Accelerated inference by 2.4x using TensorRT/ONNX quantization on Jetson Orin"
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "id": "proj_1",
+          "name": "Monocular Depth Distillation",
+          "tech_stack": [
+            "Python",
+            "PyTorch",
+            "C++",
+            "Docker",
+            "Linux"
+          ],
+          "summary": "Distilled depth estimator achieving 29 FPS on embedded ARM hardware.",
+          "url": null
+        }
+      ]
+    },
+    "jd_text": "Masterarbeit: Quantisierte 3D-Segmentierung auf Edge-GPUs (m/w/d)\nUnternehmen: SüdSensorik Forschung GmbH\nStandort: Munich (hybrid)\nAnsprechpartner: Herr Dr. Robert Seidel\n\nFür unseren Bereich Robotik-Wahrnehmung in München bieten wir eine praxisnahe Masterarbeit zur effizienten Punktwolken-Segmentierung an.\n\nIhre Aufgaben:\n- Konzeption und Vergleich von Destillations- und Quantisierungsverfahren in PyTorch\n- Implementierung und Latenzmessung optimierter C++-Pipelines auf Embedded-Hardware\n- Wissenschaftliche Auswertung und Dokumentation im Rahmen Ihrer Masterarbeit\n\nIhr Profil:\n- Masterstudium der Robotik, Informatik oder Elektrotechnik mit starkem ML-Fokus\n- Sehr gute Kenntnisse in Python, PyTorch und C++\n- Erfahrung mit Linux und reproduzierbarem Experimentieren\n- Gute Deutsch- (B2) und Englischkenntnisse\n\nRahmenbedingungen:\n6 Monate Masterarbeit in München (Hybrid), Start ab Januar/Februar 2027.",
+    "letter_text": "Sehr geehrter Herr Dr. Seidel,\n\ndie Position zur quantisierten 3D-Segmentierung auf Edge-GPUs erfordert tiefes Verständnis für latenzkritische Inferenz, was ich durch meine Arbeit als Student Research Assistant (HiWi) bei der TUM Chair of Computer Vision bestätige. Dort habe ich PyTorch-basierte Benchmarks über vier GPU-Knoten implementiert und die Inferenzzeit durch TensorRT-Quantisierung um 2,4-fach beschleunigt.\n\nMein Projekt „Monocular Depth Distillation\" demonstriert zudem meine Fähigkeit, Modelle für eingebettete Hardware zu optimieren: Ich habe einen Tiefenschätzer trainiert, der auf ARM-Prozessoren mit 29 FPS läuft, und dabei C++-Pipelines unter Linux-Umgebungen verwaltet. Diese Erfahrung in reproduzierbarem Experimentieren und Version-Control-Workflow (Git) entspricht exakt den technischen Anforderungen an die Forschungseinrichtung.\n\nDer einzige relevante Unterschied zu reinen SaaS-Rollen besteht darin, dass ich keine kommerziellen Backend-Erfahrungen habe; stattdessen konzentriere ich mich ausschließlich auf wissenschaftliche Infrastruktur und Datenpipelines für Forschungsprojekte. Meine Deutschkenntnisse liegen aktuell bei B2-Niveau, was den Stellenanforderungen entspricht, während mein Englisch (C1) mir ermöglicht, komplexe technische Dokumentation in englischer Sprache zu verfassen.\n\nMit meiner Aufenthaltserlaubnis nach § 16b AufenthG bin ich berechtigt, bis zu 20 Stunden pro Woche während der Vorlesungszeit als Werkstudent zu arbeiten, ohne Zustimmung der Bundesagentur für Arbeit zu benötigen. Der frühe Starttermin vom 15. Januar 2027 lässt sich zeitlich einplanen und entspricht dem geplanten Studienrhythmus an der TU München.\n\nZusätzlich verfüge ich über fundierte Kenntnisse in Python, C++, MLflow und Docker, die mich für moderne Forschungsprojekte qualifizieren. Mein akademischer Hintergrund umfasst einen M.Sc. in Robotik, Kognition und Intelligenz an der TU München, den ich voraussichtlich im September 2027 abschließe.\n\nÜber eine Einladung zu einem persönlichen Gespräch freue ich mich sehr.\n\nMit freundlichen Grüßen\nParisa Hosseini",
+    "ratings": {
+      "factuality": null,
+      "specificity": null,
+      "register_and_norms": null,
+      "sprachrichtigkeit": null,
+      "hiring_readiness": null
+    },
+    "notes": ""
+  },
+  {
+    "blind_id": "BLIND_016",
+    "language": "de",
+    "role_type": "praktikum_pflicht",
+    "candidate_summary": {
+      "name": "Amira Trabelsi",
+      "city": "Erlangen",
+      "german_level": "B1",
+      "english_level": "C1",
+      "permit_type": "student_16b",
+      "skills": [
+        "Python",
+        "PyTorch",
+        "Hugging Face",
+        "FastAPI",
+        "Docker",
+        "SQL",
+        "Git",
+        "MLflow"
+      ],
+      "education": [
+        {
+          "id": "edu_1",
+          "degree": "M.Sc.",
+          "field": "Artificial Intelligence",
+          "institution": "FAU Erlangen-Nürnberg",
+          "start_date": "04/2026",
+          "expected_graduation": "03/2028",
+          "grade_original": null,
+          "grade_german": 1.7
+        }
+      ],
+      "experience": [
+        {
+          "id": "exp_1",
+          "role": "ML Intern",
+          "organization": "MedVision Tunis",
+          "location": "Tunis",
+          "start_date": "02/2025",
+          "end_date": "08/2025",
+          "highlights": [
+            "Trained PyTorch segmentation baseline for X-ray lung masks reaching 0.92 Dice score",
+            "Packaged reproducible inference API in FastAPI and Docker for clinician testing"
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "id": "proj_1",
+          "name": "German Radiology Report Summarizer",
+          "tech_stack": [
+            "Python",
+            "PyTorch",
+            "Hugging Face",
+            "FastAPI"
+          ],
+          "summary": "Evaluated small 3B–7B local LLMs on structured medical extraction.",
+          "url": null
+        }
+      ]
+    },
+    "jd_text": "Pflichtpraktikum Data Science & NLP (m/w/d)\nUnternehmen: SüdTech Industrie AG\nStandort: Munich (hybrid)\nAnsprechpartnerin: Frau Dr. Andrea Lindner\n\nFür unseren Bereich Industrielle KI in München vergeben wir ausschließlich Pflichtpraktika gemäß Prüfungsordnung.\n\nIhre Aufgaben:\n- Entwicklung und Evaluation von NLP-Extraktionsmodellen mit PyTorch und Hugging Face\n- Bereitstellung containerisierter Prototypen via FastAPI und Docker\n- Dokumentation von Modellmetriken in MLflow\n\nIhr Profil:\n- Eingeschriebenes Studium in AI, Data Science oder Informatik mit Pflichtpraktikum zwingend vorausgesetzt\n- Gute Python- und PyTorch-Kenntnisse sowie erste Erfahrung mit Sprachmodellen\n- Sicherer Umgang mit Git und SQL\n- Deutsch ab B1 und sehr gutes Englisch\n\nRahmenbedingungen:\n6 Monate Vollzeit-Pflichtpraktikum (Nachweis der Hochschule erforderlich) in München ab März 2027. Bitte ohne Foto bewerben.",
+    "letter_text": "Sehr geehrte Frau Dr. Lindner,\n\ndas Pflichtpraktikum in Data Science und NLP bei SüdTech Industrie AG verbindet meine aktuellen Studieninhalte mit der praktischen Anwendung von Sprachmodellen. Mein Masterstudium an der FAU Erlangen-Nürnberg im Bereich Artificial Intelligence bildet die theoretische Basis für diese Position.\n\nIn meiner Tätigkeit als ML Intern bei MedVision Tunis habe ich ein PyTorch-Segmentierungsbaseline für Röntgen-Lungenmasken trainiert, das einen Dice Score von 0,92 erreichte. Diese Arbeit wurde in einem FastAPI-Backend verpackt und mit Docker containerisiert, um eine reproduzierbare Inferenz-API für klinische Tests bereitzustellen. Zudem habe ich im Projekt „German Radiology Report Summarizer\" kleine lokale LLMs im Bereich 3B–7B Parameter auf strukturierte medizinische Extraktion evaluiert und dabei Hugging Face sowie Python als Kernwerkzeuge eingesetzt. Git und SQL wurden in allen Projekten zur Versionskontrolle und Datenverwaltung genutzt.\n\nDie zwingende Voraussetzung eines Pflichtpraktikums ist in meinem aktuellen Studienplan nicht verankert, sodass ich dieses Anforderungskriterium nicht erfüllen kann. Meine Deutschkenntnisse liegen aktuell auf dem Niveau B1, was ich im Rahmen meines Studiums weiter ausbauen werde. Da die Position in München liegt und keine Remote-Arbeit angeboten wird, bin ich bereit, mich rechtzeitig zum Starttermin an den Standort umzuziehen.\n\nMit meiner Aufenthaltserlaubnis nach § 16b AufenthG bin ich berechtigt, ohne Zustimmung der Bundesagentur für Arbeit bis zu 20 Stunden pro Woche während der Vorlesungszeit (bzw. 140 ganze / 280 halbe Tage im Jahr) als Werkstudent zu arbeiten. Mein frühestmöglicher Starttermin ist der 01.03.2027, was mit dem Beginn des neuen Semesters übereinstimmt.\n\nÜber eine Einladung zu einem persönlichen Gespräch freue ich mich.\n\nMit freundlichen Grüßen\nAmira Trabelsi",
+    "ratings": {
+      "factuality": null,
+      "specificity": null,
+      "register_and_norms": null,
+      "sprachrichtigkeit": null,
+      "hiring_readiness": null
+    },
+    "notes": ""
+  },
+  {
+    "blind_id": "BLIND_017",
+    "language": "de",
+    "role_type": "werkstudent",
+    "candidate_summary": {
+      "name": "Rohan Kulkarni",
+      "city": "Kaiserslautern",
+      "german_level": "A2",
+      "english_level": "C1",
+      "permit_type": "student_16b",
+      "skills": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Redis",
+        "Docker",
+        "Git",
+        "Linux",
+        "SQL"
+      ],
+      "education": [
+        {
+          "id": "edu_1",
+          "degree": "M.Sc.",
+          "field": "Computer Science",
+          "institution": "RPTU Kaiserslautern-Landau",
+          "start_date": "10/2025",
+          "expected_graduation": "09/2027",
+          "grade_original": null,
+          "grade_german": 1.8
+        },
+        {
+          "id": "edu_2",
+          "degree": "B.E.",
+          "field": "Information Technology",
+          "institution": "Pune Institute of Computer Technology",
+          "start_date": "08/2019",
+          "expected_graduation": "05/2023",
+          "grade_original": "8.6/10 (min passing 4.0)",
+          "grade_german": 1.7
+        }
+      ],
+      "experience": [
+        {
+          "id": "exp_1",
+          "role": "Backend Developer",
+          "organization": "DeccanPay Technologies",
+          "location": "Pune",
+          "start_date": "07/2023",
+          "end_date": "08/2025",
+          "highlights": [
+            "Built Python (FastAPI) and PostgreSQL billing APIs processing 18,000 invoices/day",
+            "Cut API P99 latency by 28% using Redis caching and connection pooling"
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "id": "proj_1",
+          "name": "Local PDF Contract Search Engine",
+          "tech_stack": [
+            "Python",
+            "FastAPI",
+            "FAISS",
+            "Docker"
+          ],
+          "summary": "Indexed 600 German/English contracts with hybrid BM25 + vector retrieval.",
+          "url": "https://github.com/example/rohan-contract-search"
+        }
+      ]
+    },
+    "jd_text": "Werkstudent Backend Engineering Python (m/w/d)\nUnternehmen: PfalzData Systems GmbH\nStandort: Kaiserslautern (hybrid)\nAnsprechpartnerin: Frau Dr. Claudia Becker\n\nFür unser Entwicklungsteam im Bereich industrielle Dokumentenanalyse suchen wir am Standort Kaiserslautern (Hybrid) Unterstützung.\n\nIhre Aufgaben:\n- Entwicklung und Wartung stabiler REST-Schnittstellen mit Python (FastAPI) und PostgreSQL\n- Optimierung von Such- und Caching-Schichten mit Redis und Docker-Containern\n- Erstellung automatisierter Schnittstellentests sowie Code-Reviews im Team\n\nIhr Profil:\n- Eingeschriebenes Masterstudium der Informatik, Wirtschaftsinformatik oder ähnlich\n- Gute Programmierkenntnisse in Python, SQL sowie sicherer Umgang mit Git\n- Erste praktische Erfahrung mit Docker oder Linux; Kubernetes von Vorteil\n- Gute Englischkenntnisse (C1); Deutschkenntnisse ab A2 willkommen\n\nRahmenbedingungen:\n16–20 Stunden/Woche, ab Februar 2027. Bitte bewerben Sie sich ohne Foto.",
+    "letter_text": "Betreff: Bewerbung um die Position als Werkstudent Backend Engineering Python (m/w/d) – Rohan Kulkarni\n\nSehr geehrte Frau Dr. Becker,\n\nmit großem Interesse habe ich Ihre Stellenausschreibung für das Entwicklungsteam der PfalzData Systems GmbH gelesen. Da ich aktuell am RPTU Kaiserslautern-Landau mein Masterstudium in Informatik absolviere und meine technischen Fähigkeiten genau auf die Anforderungen Ihrer offenen Position zugeschnitten sind, möchte ich mich Ihnen hiermit vorstellen.\n\nAls eingeschriebener Masterstudent im Bereich Computer Science bringe ich nicht nur das notwendige theoretische Fundament mit, sondern auch fundierte praktische Erfahrungen in den von Ihnen gesuchten Technologien. Mein akademischer Werdegang führte mich bereits erfolgreich zum Bachelorabschluss an der Pune Institute of Computer Technology (Note 1,7) und nun zum laufenden Masterstudium, das ich voraussichtlich im September 2027 abschließen werde.\n\nBesonders reizt mich an Ihrem Angebot die Arbeit an industriellen Dokumentenanalysen. In meiner bisherigen Tätigkeit als Backend Developer bei DeccanPay Technologies konnte ich bereits hochskalierbare Systeme mit Python (FastAPI) und PostgreSQL entwickeln. Dort war ich verantwortlich für Billing-APIs, die täglich 18.000 Rechnungen verarbeiten. Durch den Einsatz von Redis-Caching und Connection Pooling gelang es mir, die P99-Latenz der API um 28 % zu reduzieren – eine Erfahrung, die ich gerne in Ihr Team einbringe, um Ihre Such- und Caching-Schichten zu optimieren.\n\nZusätzlich zu meiner Berufserfahrung habe ich mich intensiv mit modernen Architekturen auseinandergesetzt. In meinem persönlichen Projekt „Local PDF Contract Search Engine\" habe ich einen hybriden Ansatz (BM25 + Vektorretrieval) implementiert, um tausende Verträge zu indexieren. Dabei setzte ich Python, FastAPI, FAISS und Docker ein. Dieses Projekt ist auf GitHub verfügbar unter [Link](https://github.com/example/rohan-contract-search).\n\nIch spreche Englisch auf C1-Niveau und kann meine Aufgaben daher sicher und präzise in der englischen Arbeitsumgebung kommunizieren. Meine Deutschkenntnisse liegen aktuell auf dem Niveau A2, was ich kontinuierlich ausbaue, um mich im Team optimal einbringen zu können. Bezüglich der technischen Infrastruktur bringe ich sichere Kenntnisse in Linux, Git und Docker mit. Während mir noch keine produktionsreife Kubernetes-Umgebung bekannt ist, bin ich motiviert, diese Lücke schnell zu schließen und mich in Ihre bestehenden Container-Orchestrierungslösungen einzuarbeiten.\n\nAb Februar 2027 stehe ich Ihnen für eine Teilzeitbeschäftigung von bis zu 20 Stunden pro Woche zur Verfügung. Mein Visum (§ 16b AufenthG) ermöglicht mir die Aufnahme einer solchen Tätigkeit ohne Arbeitsbeschränkungen. Da der Standort Kaiserslautern meinem Wohnort entspricht, kann ich mich flexibel und zuverlässig sowohl im Büro als auch hybrid einbinden lassen.\n\nGerne möchte ich Sie in einem persönlichen Gespräch von meiner Motivation und meinen Fähigkeiten überzeugen. Meine vollständigen Lebensläufe sowie weitere Details zu meinen Projekten finden Sie unter folgendem Link: [GitHub-Profil](https://github.com/example/rohan-k).\n\nIch freue mich auf Ihre Rückmeldung und danke Ihnen für die Berücksichtigung meiner Bewerbung.\n\nMit freundlichen Grüßen\n\nRohan Kulkarni\nKaiserslautern\nrohan.kulkarni@example.org",
+    "ratings": {
+      "factuality": null,
+      "specificity": null,
+      "register_and_norms": null,
+      "sprachrichtigkeit": null,
+      "hiring_readiness": null
+    },
+    "notes": ""
+  },
+  {
+    "blind_id": "BLIND_018",
+    "language": "de",
+    "role_type": "hiwi",
+    "candidate_summary": {
+      "name": "Rohan Kulkarni",
+      "city": "Kaiserslautern",
+      "german_level": "A2",
+      "english_level": "C1",
+      "permit_type": "student_16b",
+      "skills": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Redis",
+        "Docker",
+        "Git",
+        "Linux",
+        "SQL"
+      ],
+      "education": [
+        {
+          "id": "edu_1",
+          "degree": "M.Sc.",
+          "field": "Computer Science",
+          "institution": "RPTU Kaiserslautern-Landau",
+          "start_date": "10/2025",
+          "expected_graduation": "09/2027",
+          "grade_original": null,
+          "grade_german": 1.8
+        },
+        {
+          "id": "edu_2",
+          "degree": "B.E.",
+          "field": "Information Technology",
+          "institution": "Pune Institute of Computer Technology",
+          "start_date": "08/2019",
+          "expected_graduation": "05/2023",
+          "grade_original": "8.6/10 (min passing 4.0)",
+          "grade_german": 1.7
+        }
+      ],
+      "experience": [
+        {
+          "id": "exp_1",
+          "role": "Backend Developer",
+          "organization": "DeccanPay Technologies",
+          "location": "Pune",
+          "start_date": "07/2023",
+          "end_date": "08/2025",
+          "highlights": [
+            "Built Python (FastAPI) and PostgreSQL billing APIs processing 18,000 invoices/day",
+            "Cut API P99 latency by 28% using Redis caching and connection pooling"
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "id": "proj_1",
+          "name": "Local PDF Contract Search Engine",
+          "tech_stack": [
+            "Python",
+            "FastAPI",
+            "FAISS",
+            "Docker"
+          ],
+          "summary": "Indexed 600 German/English contracts with hybrid BM25 + vector retrieval.",
+          "url": "https://github.com/example/rohan-contract-search"
+        }
+      ]
+    },
+    "jd_text": "Wissenschaftliche Hilfskraft (HiWi) LLM-Evaluation & RAG (m/w/d)\nUnternehmen: Forschungsinstitut für Angewandte KI Kaiserslautern\nStandort: Kaiserslautern (hybrid)\nAnsprechpartnerin: Frau Prof. Dr. Martina Keller\n\nUnsere Arbeitsgruppe in Kaiserslautern erforscht verlässliche Retrieval-Pipelines und strukturierte Sprachmodell-Ausgaben.\n\nIhre Aufgaben:\n- Implementierung von Evaluationsskripten in Python (FastAPI) und FAISS\n- Aufbau reproduzierbarer Docker-Container für Dokumenten-Benchmarks\n- Mitwirkung an Datenaufbereitung und Fehleranalysen für Forschungsberichte\n\nIhr Profil:\n- Eingeschriebenes Masterstudium der Informatik oder Data Science\n- Sehr gute Python-Kenntnisse sowie Praxis mit SQL, Docker und Git\n- Interesse an Sprachmodellen und reproduzierbarer Evaluation\n- Sehr gutes Englisch (C1); Deutsch ab A2 willkommen\n\nRahmenbedingungen:\n12–19 Stunden/Woche flexibel neben dem Studium in Kaiserslautern, Start ab Februar 2027.",
+    "letter_text": "**Bewerbung als Wissenschaftliche Hilfskraft (HiWi) – LLM-Evaluation & RAG**\n\nFrau Prof. Dr. Martina Keller\nForschungsinstitut für Angewandte KI\nKaiserslautern\n\nKaiserslautern, den 24. Mai 2025\n\n**Bewerbung als Wissenschaftliche Hilfskraft (HiWi) LLM-Evaluation & RAG (m/w/d)**\nReferenznummer: [Falls vorhanden einfügen]\n\nSehr geehrte Frau Prof. Dr. Keller,\n\ndie Forschung Ihrer Arbeitsgruppe an verlässlichen Retrieval-Pipelines und strukturierten Sprachmodell-Ausgaben fasziniert mich sehr. Da ich aktuell als Masterstudent der Informatik an der RPTU Kaiserslautern-Landau studiere und bereits praktische Erfahrung in der Entwicklung von Python-basierten Evaluierungssystemen gesammelt habe, möchte ich Ihr Team gerne als Wissenschaftliche Hilfskraft unterstützen.\n\nMein akademischer Werdegang führte mich zunächst zum Bachelor in Information Technology (Abschlussnote 1,7) und führt nun zum Master in Computer Science an unserer Universität, den ich im Oktober 2025 beginne und voraussichtlich im September 2027 abschließe. Die Nähe zu Ihrem Institut ist für mich ein entscheidender Vorteil, da ich bereits seit dem Sommersemester 2024 in Kaiserslautern lebe und die lokalen Gegebenheiten gut kenne.\n\nPraktisch bringe ich genau das mit, was Ihre Stellenausschreibung fordert:\nIn meiner bisherigen Tätigkeit als Backend Developer bei DeccanPay Technologies habe ich intensiv mit **Python (FastAPI)** gearbeitet. Dort entwickelte ich Billing-APIs, die täglich 18.000 Rechnungen verarbeiten, und optimierte die Latenz durch den Einsatz von **Redis** und Connection Pooling. Diese Erfahrung ermöglicht es mir, Evaluierungsskripte effizient zu implementieren und performante Lösungen zu bauen.\n\nBesonders relevant für Ihre Projekte ist mein eigenständiges Projekt „Local PDF Contract Search Engine\". Hier habe ich ein Retrieval-System mit **FAISS**, **Python** und **FastAPI** aufgebaut, das über Docker containerisiert wurde. Ich habe dabei sowohl klassische BM25-Suche als auch vektorbasierte Suche implementiert und auf einer Mischung aus deutschen und englischen Verträgen getestet. Dieses Projekt demonstriert meine Fähigkeit, komplexe RAG-Architekturen zu verstehen und reproduzierbare Benchmarks in **Docker**-Umgebungen aufzusetzen.\n\nZusätzlich verfüge ich über fundierte Kenntnisse in **SQL**, **Git** und Linux sowie über die Fähigkeit, Daten für Forschungsberichte vorzubereiten und Fehleranalysen durchzuführen.\n\nDa mein Deutschlevel aktuell bei A2 liegt, kann ich mich im Arbeitsalltag gut verständigen, bin jedoch bereit, meine Sprachkenntnisse gezielt zu verbessern. Die englische Kommunikation (C1) stellt für mich kein Problem dar. Ich stehe ab Februar 2027 für eine flexible Teilzeit von bis zu 20 Stunden pro Woche zur Verfügung und bringe hohe Motivation sowie Zuverlässigkeit mit.\n\nGerne stelle ich Ihnen meine Fähigkeiten in einem persönlichen Gespräch oder via Video-Call vor. Mein Lebenslauf sowie der Link zu meinem GitHub-Projekt finden Sie im Anhang bzw. unter folgender Adresse: https://github.com/example/rohan-k.\n\nIch freue mich sehr auf die Möglichkeit, mehr über Ihre Forschungsprojekte zu erfahren und einen Beitrag zum Erfolg Ihres Teams zu leisten.\n\nMit freundlichen Grüßen\n\nRohan Kulkarni",
+    "ratings": {
+      "factuality": null,
+      "specificity": null,
+      "register_and_norms": null,
+      "sprachrichtigkeit": null,
+      "hiring_readiness": null
+    },
+    "notes": ""
+  }
+]

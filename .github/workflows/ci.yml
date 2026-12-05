@@ -28,7 +28,7 @@ jobs:
         run: uv sync --dev
 
       - name: Ruff lint
-        run: uv run ruff check src data_pipeline eval tests app
+        run: uv run ruff check src data_pipeline eval tests app training
 
       - name: Pytest suite
         run: uv run pytest -v

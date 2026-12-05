@@ -2,7 +2,7 @@
 
 Open-source, local-first German tech job-application assistant for international students and non-EU graduates applying to **Werkstudent**, **Praktikum**, **HiWi / Abschlussarbeit**, and entry-level tech roles (AI/ML, Software Engineering, Data Science) in Germany.
 
-> **Current Status:** **All €0 Code Complete (Weeks 0–10 Ready for Synthesis & Kaggle Run)** — `90/90 pytest` passing, `0 ruff` errors, 4-tab Editorial Streamlit Studio, CLI (`generate`, `check`, `parse-cv`, `grade`, `cv`), frozen copyright-clean eval set (`SHA256SUMS`), frozen `v0.1.0` canonical prompts, complete **26 KB norms + 8 gold exemplars**, **562** derived live market records (`data/raw/` purged per § 44b UrhG), **300** verified training personas, **600** copyright-clean synthetic JDs (0% eval leakage), resumable Apache-2.0/MIT multi-teacher synthesis (`multi_teacher.py`), full curation & ORPO balancer (`filter_and_pairs.py` + local €0 `gemma4:e4b` fact judge), production Kaggle `T4 x2` QLoRA SFT + ORPO notebook (`train_qwen35_4b_kaggle.ipynb`), local Ollama export (`ollama_export.py`), `v0.1` vs `v1.0` comparison & Ship Gate (`compare_versions.py`), plus [`DATA_CARD.md`](./DATA_CARD.md), [`MODEL_CARD.md`](./MODEL_CARD.md), and [`docs/TECH_REPORT.md`](./docs/TECH_REPORT.md). Next up: **OpenRouter pilot + bulk synthesis → Kaggle `T4 x2` Run All → `v1.0.0` Public Launch!**
+> **Current Status:** **Curated Multi-Teacher Dataset Ready for Kaggle `Qwen3.5-4B` Training** — `93/93 pytest` passing, `0 ruff` errors, 4-tab Editorial Streamlit Studio, CLI (`generate`, `check`, `parse-cv`, `grade`, `cv`), frozen copyright-clean eval set (`SHA256SUMS`), frozen `v0.1.0` canonical prompts, complete **26 KB norms + 8 gold exemplars**, **562** derived live market records (`data/raw/` purged per § 44b UrhG), **300** verified training personas, **600** copyright-clean synthetic JDs (0% eval leakage), **`$4.49`** 3-teacher Apache-2.0/MIT bulk synthesis (`2,761` OpenRouter calls) + €0 local `gemma4:e4b` cross-family curation (**`2,504` SFT** [`2,312 train / 192 val`] + **`320` balanced ORPO pairs** [`99.4%` substantive]), production Kaggle `T4 x2` QLoRA SFT + ORPO notebook (`train_qwen35_4b_kaggle.ipynb`, `MAX_SEQ_LEN=6144`), local Ollama export (`ollama_export.py`, `num_ctx=8192`), `v0.1` vs `v1.0` comparison & Ship Gate (`compare_versions.py`), plus [`DATA_CARD.md`](./DATA_CARD.md), [`MODEL_CARD.md`](./MODEL_CARD.md), and [`docs/TECH_REPORT.md`](./docs/TECH_REPORT.md). Next up: **Kaggle `T4 x2` QLoRA+ORPO run → `v0.1` vs `v1.0` frozen eval → `v1.0.0` Public Launch!**
 
 ---
 
@@ -46,9 +46,9 @@ Open-source, local-first German tech job-application assistant for international
 ```bash
 uv sync --dev
 .venv/bin/pytest -v
-.venv/bin/ruff check src data_pipeline eval tests app
+.venv/bin/ruff check src data_pipeline eval tests app training
 
-# Launch the 3-tab local-first Streamlit Web App
+# Launch the 4-tab local-first Streamlit Web App
 .venv/bin/streamlit run app/streamlit_app.py
 
 # Or generate a 1-page DIN 5008 Form B PDF directly via CLI (Ollama default: qwen3.5:9b)

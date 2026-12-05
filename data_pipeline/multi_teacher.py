@@ -93,14 +93,14 @@ PERMISSIVE_TEACHERS: dict[str, TeacherSpec] = {
     "qwen/qwen3.5-122b-a10b": TeacherSpec(
         model_id="qwen/qwen3.5-122b-a10b",
         license_name="Apache-2.0",
-        input_usd_per_1m=0.30,
-        output_usd_per_1m=1.20,
+        input_usd_per_1m=0.26,
+        output_usd_per_1m=2.08,
     ),
     "deepseek/deepseek-v3.2": TeacherSpec(
         model_id="deepseek/deepseek-v3.2",
         license_name="MIT",
-        input_usd_per_1m=0.28,
-        output_usd_per_1m=0.42,
+        input_usd_per_1m=0.259,
+        output_usd_per_1m=0.80,
     ),
     # Local Ollama dry-run / testing models ($0.00, Apache-2.0)
     "qwen3.5:9b": TeacherSpec(

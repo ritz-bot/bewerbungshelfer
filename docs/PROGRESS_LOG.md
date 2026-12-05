@@ -222,3 +222,26 @@ A factual, chronological log of everything built, measured, debugged, and locked
 ### Verification Snapshot (End of Week 7 — Ready for €0.35 OpenRouter Pilot)
 - **`pytest -v`:** **79 / 79 passed** (including Week-7 `tests/test_week7_data_pipeline.py` covering guaranteed `finally:` § 44b purge, 300-persona quotas/anti-leakage, 600-JD stratification/5-gram anti-leakage, license guardrail, budget cap breaker, ORPO pair capture, resume, and empty `data/raw/` invariant).
 - **`ruff check src data_pipeline eval tests app`:** **All checks passed (0 errors).**
+
+---
+
+## 2026-12-05 — Week 8 (Phase 4c — €0 Pipeline Build): Filtering, Cross-Family Judging, Offline Dedup, Balanced ORPO Curation & `DATA_CARD.md`
+
+### Built & Live-Verified (€0 Spend)
+- **Multi-Stage Filtering, Dedup & ORPO Curation (`data_pipeline/filter_and_pairs.py`):**
+  - **Stage 1 (Deterministic Gate + License):** Re-verifies permissive teacher license (`Apache-2.0`/`MIT` only), exact chat format, Pydantic JSON (`triage`/`critique`/`cv_tailor`), `<plan>+<letter>` structure, `linter.py` (`0` errors), `entity_grounding.py` (`0` unsupported claims), and optional LanguageTool (`<= 1.0 err/100w`).
+  - **Stage 2 (Cross-Family Factuality Audit):** Calls local `gemma4:e4b` (`eval/judge.py`, €0) with resumable per-`sample_id` JSONL caching (`fact_judge_cache.jsonl`) to catch subtle semantic & cross-project attribution errors.
+  - **Stage 3 (Offline Cosine Deduplication):** Pure-Python sparse TF-IDF (unigram + bigram) L2-normalized cosine similarity deduplicator (`< 0.85` threshold within each task), preserving highest-factuality / first-pass representatives.
+  - **Stage 4 (Mandatory Frozen Eval Anti-Leakage Gate):** Programmatically asserts `0` eval persona IDs, `0` eval names, `0` eval companies, and max 5-gram Jaccard `< 0.25` against frozen `eval/eval_set/`.
+  - **Stage 5 (Balanced ORPO Pair Builder):** Re-verifies every `chosen` draft against the deterministic Gate, exports TRL `ORPOTrainer` format (`prompt`, `chosen`, `rejected`), and strictly enforces **`<= 30%` surface / `>= 70%` substantive** preference balance.
+  - **Stage 6 (Persona-Grouped Train/Val Split + Spot-Check Packet):** Splits `sft_train.jsonl` / `sft_val.jsonl` strictly grouped by `persona_id` (0% cross-split persona leakage) and exports stratified `spot_check.jsonl` + readable `spot_check.md`.
+- **Hugging Face Dataset Card Generator (`data_pipeline/data_card.py` → `DATA_CARD.md`):**
+  - Auto-generates Hugging Face YAML-tagged `DATA_CARD.md` (`license: cc-by-4.0`) from live verified artifacts with § 44b UrhG compliance, `Arbeitnow.com` + BA attribution, permissive teacher registry, exact 300-persona / 600-JD distributions, anti-leakage metrics, and one-command refresh after bulk OpenRouter synthesis.
+- **OpenRouter Live Pricing Sync (`data_pipeline/multi_teacher.py`):**
+  - Verified all 3 permissive OpenRouter slugs live via `/api/v1/models` and updated exact live pricing (`mistral-large-2512`: `$0.50/$1.50`, `qwen3.5-122b-a10b`: `$0.26/$2.08`, `deepseek-v3.2`: `$0.259/$0.80`).
+- **Live €0 End-to-End Verification (`filter_and_pairs` + local `gemma4:e4b` on `local_dry_run`):**
+  - Processed 8 SFT rows + 1 ORPO pair → `8/8` deterministic gate pass → **`gemma4:e4b` cross-family judge caught a real false project attribution** on `JD_TRAIN_002__writer` (local `qwen3.5:9b` claimed `FastAPI` inside the `LiDAR` project even though `FastAPI` was only in flat skills, not `proj_2.tech_stack`!) → `6` clean SFT rows (`3 train / 3 val`, persona-grouped), `1` valid substantive ORPO pair (`100%` substantive), `0` eval leaks (`max_5gram_jaccard = 0.0108`), and `spot_check.md` generated!
+
+### Verification Snapshot (End of Week 8 €0 Build — Ready for Bulk Synthesis When Credits Added)
+- **`pytest -v`:** **86 / 86 passed** in 4.52s (including `tests/test_week8_filter_and_datacard.py`).
+- **`ruff check src data_pipeline eval tests app`:** **All checks passed (0 errors).**

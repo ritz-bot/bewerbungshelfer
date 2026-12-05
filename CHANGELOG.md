@@ -2,7 +2,11 @@
 
 All notable changes to **Bewerbungshelfer** are documented in this file.
 
-## [Unreleased] — 2026-12-05 (Week 7 — €0 Synthetic Data Engine, 300 Personas, 600 Synthetic JDs & Multi-Teacher Pipeline)
+## [Unreleased] — 2026-12-05 (Weeks 7–8 — €0 Synthetic Data Engine, Filtering, Cross-Family Judge, ORPO Balancer & `DATA_CARD.md`)
+- Added `data_pipeline/filter_and_pairs.py`: multi-stage curation pipeline (permissive license + deterministic Gate + optional Docker LT + resumable local €0 `gemma4:e4b` cross-family fact judge + pure-Python TF-IDF cosine dedup `< 0.85` + 0% frozen eval leakage gate + balanced TRL `ORPOTrainer` pair builder enforcing `<= 30%` surface / `>= 70%` substantive + persona-grouped train/val split + stratified 100-row human spot-check Markdown/JSONL exporter).
+- Added `data_pipeline/data_card.py` and generated Hugging Face-ready `DATA_CARD.md` (`CC-BY-4.0`) with § 44b UrhG compliance, Arbeitnow.com attribution, permissive teacher provenance, and exact artifact stats.
+- Synced exact live OpenRouter pricing for `qwen/qwen3.5-122b-a10b` (`$0.26/$2.08`) and `deepseek/deepseek-v3.2` (`$0.259/$0.80`) in `data_pipeline/multi_teacher.py`.
+- Added `tests/test_week8_filter_and_datacard.py` → **86 / 86 `pytest` passing**, **0 `ruff` errors**.
 - Added `data_pipeline/derive_and_purge.py`: live Bundesagentur + Arbeitnow collector with 3-gram Jaccard dedup, copyright-clean metadata extraction (`data/derived/train_jd_fields.jsonl`: 562 records), and guaranteed `finally:` § 44b purge (`data/raw/` verified empty).
 - Added `data_pipeline/personas.py`: generated **300** Pydantic-validated training personas (`data/synth/personas_300.jsonl` + 30-row review sheet) across 32 origins, 31 German university cities, exact permit/CEFR quotas, Modified Bavarian grades, realistic edge cases, and **0%** eval/starter leakage.
 - Added `data_pipeline/synth_jds.py`: generated **600** copyright-clean synthetic JDs (`data/synth/synth_jds_600.jsonl`: 390 DE / 210 EN, 600 unique fictional companies, 300/300 personas paired) with **0%** company overlap and max 5-gram Jaccard `0.0219` vs frozen `eval_set` & `traps_30`.

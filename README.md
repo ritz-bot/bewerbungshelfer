@@ -2,7 +2,7 @@
 
 Open-source, local-first German tech job-application assistant for international students and non-EU graduates applying to **Werkstudent**, **Praktikum**, **HiWi / Abschlussarbeit**, and entry-level tech roles (AI/ML, Software Engineering, Data Science) in Germany.
 
-> **Current Status:** **Weeks 0–7 Complete (`v0.2.0` + €0 Synthetic Data Engine)** — `79/79 pytest` passing, `0 ruff` errors, 4-tab Editorial Streamlit Studio (Job Fit & Triage · Anschreiben Studio + Live A4 PDF · 0-LLM `Bewerbungs-Check` · Lebenslauf & ATS CV Studio + `Bewerbungsmappe.pdf` Bundler), CLI (`generate`, `check`, `parse-cv`, `grade`, `cv`), frozen copyright-clean eval set (`SHA256SUMS`), frozen `v0.1.0` canonical prompts, complete **26 KB norms + 8 gold exemplars**, **562** derived live market records (`data/raw/` purged per § 44b UrhG), **300** verified training personas, **600** copyright-clean synthetic JDs (0% eval leakage), and resumable permissive multi-teacher synthesis engine (`multi_teacher.py`) live-verified via €0 local Ollama dry-run. Next up: **50-sample OpenRouter pilot (~€0.35) → Week 8 bulk synthesis & filtering → Weeks 9–10 Kaggle `T4 x2` QLoRA SFT & ORPO on `Qwen3.5-4B`!**
+> **Current Status:** **Weeks 0–8 (€0 Data Engine & Curation Pipeline Complete)** — `86/86 pytest` passing, `0 ruff` errors, 4-tab Editorial Streamlit Studio, CLI (`generate`, `check`, `parse-cv`, `grade`, `cv`), frozen copyright-clean eval set (`SHA256SUMS`), frozen `v0.1.0` canonical prompts, complete **26 KB norms + 8 gold exemplars**, **562** derived live market records (`data/raw/` purged per § 44b UrhG), **300** verified training personas, **600** copyright-clean synthetic JDs (0% eval leakage), resumable permissive multi-teacher synthesis (`multi_teacher.py`), full Week-8 curation & ORPO balancer (`filter_and_pairs.py` + local €0 `gemma4:e4b` cross-family fact judge + TF-IDF cosine dedup `< 0.85`), and Hugging Face-ready [`DATA_CARD.md`](./DATA_CARD.md). Next up: **Weeks 9–10 Kaggle `T4 x2` QLoRA SFT + ORPO notebook & GGUF export** (plus bulk OpenRouter synthesis whenever credits are loaded)!
 
 ---
 
@@ -21,6 +21,7 @@ Open-source, local-first German tech job-application assistant for international
 | [`PRIVACY.md`](./PRIVACY.md) | Zero-telemetry local-first guarantee, BYOK disclosure, and legal/accuracy disclaimers |
 | [`CONTRIBUTING.md`](./CONTRIBUTING.md) | Non-coder Markdown KB PR guide + Python dev workflow |
 | [`docs/HF_SPACE_DEPLOY.md`](./docs/HF_SPACE_DEPLOY.md) | Free CPU Hugging Face Space setup (0-LLM tools + BYOK with zero embedded keys) |
+| [`DATA_CARD.md`](./DATA_CARD.md) | Hugging Face Dataset Card (`CC-BY-4.0`): § 44b compliance, permissive teachers, distributions & anti-leakage |
 | [`CHANGELOG.md`](./CHANGELOG.md) | Versioned project changelog |
 
 ---
@@ -66,7 +67,7 @@ Upload [`training/notebooks/smoke_test_kaggle.ipynb`](./training/notebooks/smoke
 
 ---
 
-## Implemented Modules (Through Week 7)
+## Implemented Modules (Through Week 8)
 
 - `config/rules.yaml` — Externalized § 16b (`140/280`) & § 20 (`18 mo`) AufenthG rules, DIN 5008 bounds, banned clichés, outdated-law patterns.
 - `knowledge/` (`CC-BY-4.0`) — **26** YAML-tagged German norm/phrase/work-rule docs + **8** independent linter-verified gold exemplar bodies.
@@ -80,7 +81,7 @@ Upload [`training/notebooks/smoke_test_kaggle.ipynb`](./training/notebooks/smoke
 - `src/bewerbung/render/` — Offline DIN 5008 Form B `anschreiben.typ` + single-column ATS `lebenslauf.typ`, bundled OFL Inter fonts (`fonts/`), and 1-page PDF compiler (`compiler.py`).
 - `src/bewerbung/pipeline/` & `src/bewerbung/cli.py` — Full 2–3 call orchestrator (`triage`, `writer`, `repair`, `orchestrator`), Lebenslauf audit & grounded bullet tailoring (`critique.py`), and `bewerbungshelfer` CLI (`generate`, `check`, `parse-cv`, `grade`, `cv`).
 - `app/streamlit_app.py` — 4-tab Editorial Streamlit Studio (Job Fit & Triage · Anschreiben Studio + Live A4 PDF · 0-LLM `Bewerbungs-Check` · Lebenslauf & ATS Studio).
-- `data_pipeline/` — `ba_collector.py`, `arbeitnow_collector.py`, `tdm_compliance.py`, `purge_raw_jds.py`, `defect_injector.py`, **`derive_and_purge.py`** (562 live derived records, `data/raw/` purged), **`personas.py`** (300 verified personas), **`synth_jds.py`** (600 copyright-clean JDs, 0% eval leakage), **`multi_teacher.py`** (Apache-2.0/MIT 3-teacher rotator + hard USD cap + ORPO pair capture).
+- `data_pipeline/` — `ba_collector.py`, `arbeitnow_collector.py`, `tdm_compliance.py`, `purge_raw_jds.py`, `defect_injector.py`, `derive_and_purge.py`, `personas.py` (300 verified personas), `synth_jds.py` (600 copyright-clean JDs), `multi_teacher.py` (Apache-2.0/MIT 3-teacher rotator + hard USD cap), **`filter_and_pairs.py`** (Gate + local `gemma4:e4b` fact judge + cosine dedup `< 0.85` + `<= 30%` surface ORPO balancer + spot-check exporter), and **`data_card.py`** → `DATA_CARD.md`.
 
 ---
 

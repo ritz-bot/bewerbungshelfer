@@ -125,8 +125,45 @@ All synthesized samples pass through `data_pipeline/filter_and_pairs.py`:
 3. **Offline Cosine Deduplication:** Pure-Python sparse TF-IDF (unigram + bigram) cosine similarity removes near-duplicates (`>= 0.85`) within each task.
 4. **ORPO Preference Balance Cap:** Enforces **`<= 30%` surface formatting pairs** and **`>= 70%` substantive pairs** (grounding/hallucination, register/language-leak, and word-count/structure fixes) exported in TRL `ORPOTrainer` format.
 
-### Curated Synthesis Status
-- Pipeline built & verified end-to-end on local Ollama dry-run (`€0.00`); re-run `python -m data_pipeline.data_card --filter-report <path>/filter_report` after bulk synthesis to populate final 3.5K SFT + ~1K ORPO funnel counts.
+### Latest Curated Run Metrics (`filter_report.json`)
+
+| Filter Funnel Stage | Count |
+|---|---:|
+| `raw_sft_in` | 2641 |
+| `after_deterministic_gate` | 2641 |
+| `dropped_deterministic_gate` | 0 |
+| `after_fact_judge` | 2525 |
+| `dropped_fact_judge` | 116 |
+| `after_cosine_dedup` | 2504 |
+| `dropped_cosine_dedup` | 21 |
+| `sft_train_rows` | 2312 |
+| `sft_val_rows` | 192 |
+| `spot_check_rows` | 100 |
+
+| Curated SFT by Task | Count |
+|---|---:|
+| `triage` | 598 |
+| `writer` | 421 |
+| `repair` | 320 |
+| `critique` | 587 |
+| `cv_tailor` | 578 |
+
+| Curated SFT by Teacher | Count |
+|---|---:|
+| `qwen/qwen3.5-122b-a10b` | 784 |
+| `deepseek/deepseek-v3.2` | 929 |
+| `mistralai/mistral-large-2512` | 791 |
+
+| ORPO Preference Stats | Value |
+|---|---:|
+| `raw_pairs_in` | 320 |
+| `invalid_pairs_dropped` | 0 |
+| `valid_substantive` | 318 |
+| `valid_surface_before_cap` | 2 |
+| `surface_trimmed_for_balance` | 0 |
+| `final_orpo_pairs` | 320 |
+| `surface_ratio` | 0.0063 |
+| `substantive_ratio` | 0.9938 |
 
 ## 6. Known Limitations & Ethical Caveats
 - **Synthetic personas & companies:** All candidates, emails (`@example.org`), and hiring employers are 100% synthetic; no real applicant PII is present.

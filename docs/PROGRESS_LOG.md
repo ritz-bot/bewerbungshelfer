@@ -289,3 +289,29 @@ A factual, chronological log of everything built, measured, debugged, and locked
 ### Verification Snapshot (Pilot Complete — Ready for Full 600-JD Bulk Run)
 - **`pytest -v`:** **93 / 93 passed** in 4.67s (added regression tests for `PROFILE_ID_LEAK`, `_clean_judge_items`, and honest gap framing).
 - **`ruff check src data_pipeline eval tests app training`:** **All checks passed (0 errors).**
+
+---
+
+## 2026-12-05 — Full 600-JD Multi-Teacher Bulk Synthesis (`$4.49`) & €0 Local `gemma4:e4b` Curation Complete
+
+### Measured Bulk Synthesis Results (`data/synth/bulk_run/`, gitignored)
+- **Total Live Spend:** **`$4.4888` USD (~€4.15)** across **`2,761` OpenRouter API calls** (`99.35%` success rate, only 18 transient errors; `--workers 8` finished in ~72 min):
+  - `deepseek/deepseek-v3.2`: `983` calls (**`$0.9947`**)
+  - `qwen/qwen3.5-122b-a10b`: `900` calls (**`$1.6325`**)
+  - `mistralai/mistral-large-2512`: `878` calls (**`$1.8616`**)
+- **Raw Yield:** **`2,641` SFT rows** (`598` triage, `537` writer [`217` 1st-try + `320` repaired], `320` repair, `587` critique, `599` cv_tailor) + **`320` raw ORPO pairs**.
+
+### Measured Curated Training Dataset (`data/synth/curated_bulk_run/`, €0 Local `gemma4:e4b`)
+- **Multi-Stage Funnel (`filter_report.json`, refreshed in `DATA_CARD.md`):**
+  - `2,641` raw SFT → **`2,641 / 2,641` (`100%`) Deterministic Gate PASS** (`0` dropped!) → **`2,525` after local `gemma4:e4b` cross-family fact judge (`421 / 537 = 78.4%` writer pass; `116` semantic drops)** → **`2,504` after TF-IDF cosine dedup (`< 0.85`, `21` near-dupes removed)**.
+  - **Per-Teacher Fact Judge Scorecard (537 letters):** `deepseek-v3.2` **`168/194 (86.6%, 4.76/5)`**, `qwen3.5-122b-a10b` **`129/167 (77.2%, 4.59/5)`**, `mistral-large-2512` **`124/176 (70.5%, 4.45/5)`**.
+  - **Persona-Grouped Split (`0` persona overlap):** **`2,312` `sft_train.jsonl`** (`276` personas) / **`192` `sft_val.jsonl`** (`24` personas) + **`100`-row `spot_check.md`**.
+  - **Balanced ORPO Pairs (`orpo_pairs.jsonl`):** **`320` valid pairs** — **`318` substantive (`99.38%`)** / `2` surface (`0.63%`, strictly `<= 30%`).
+  - **Frozen Eval Anti-Leakage Check:** `0` persona ID leaks, `0` name leaks, `0` company leaks, max 5-gram Jaccard = **`0.0139`** (`< 0.25`).
+- **Critical Pre-Kaggle Token-Length Audit Catch:**
+  - Measured actual curated prompt+response lengths per task: `cv_tailor` max ~1,060t, `triage` max ~1,913t, `repair` max ~2,341t, `critique` max ~2,408t, **`writer` median ~5,083t / max ~5,588t**.
+  - Bumped `MAX_SEQ_LEN = 3072 → 6144` (and `ORPOConfig` `max_prompt_length=5044, max_completion_length=1100` + pre-ORPO `gc.collect()`/`cuda.empty_cache()`) in `training/notebooks/train_qwen35_4b_kaggle.ipynb`, AND bumped default Ollama `PARAMETER num_ctx 4096 → 8192` in both `train_qwen35_4b_kaggle.ipynb` and `training/ollama_export.py` so **0% of writer/ORPO assistant responses are truncated** during training or runtime inference!
+
+### Verification Snapshot (Ready for Kaggle `T4 x2` QLoRA SFT + ORPO!)
+- **`pytest -v`:** **93 / 93 passed** (including AST validation of updated Kaggle notebook & `DATA_CARD.md` checks).
+- **`ruff check src data_pipeline eval tests app training`:** **All checks passed (0 errors).**

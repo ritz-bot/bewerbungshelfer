@@ -13,7 +13,7 @@ def render_qwen35_modelfile(
     gguf_filename: str,
     *,
     temperature: float = 0.3,
-    num_ctx: int = 4096,
+    num_ctx: int = 8192,
 ) -> str:
     """Render the canonical Qwen3.5 ChatML Ollama Modelfile with thinking pre-closed.
 
@@ -61,7 +61,7 @@ def prepare_ollama_bundle(
     *,
     model_name: str = "bewerbungshelfer-4b",
     temperature: float = 0.3,
-    num_ctx: int = 4096,
+    num_ctx: int = 8192,
 ) -> OllamaBundle:
     """Validate local GGUF file, write matching ChatML Modelfile, and return import command."""
     resolved = gguf_path.resolve()
@@ -98,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--gguf", type=Path, required=True)
     parser.add_argument("--model-name", type=str, default="bewerbungshelfer-4b")
     parser.add_argument("--temperature", type=float, default=0.3)
-    parser.add_argument("--num-ctx", type=int, default=4096)
+    parser.add_argument("--num-ctx", type=int, default=8192)
     parser.add_argument(
         "--run-create",
         action="store_true",

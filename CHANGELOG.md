@@ -2,7 +2,11 @@
 
 All notable changes to **Bewerbungshelfer** are documented in this file.
 
-## [Unreleased] — 2026-12-05 (Weeks 7–8 — €0 Synthetic Data Engine, Filtering, Cross-Family Judge, ORPO Balancer & `DATA_CARD.md`)
+## [Unreleased] — 2026-12-05 (Weeks 7–10 — €0 Full Data Engine, Curation, Kaggle SFT/ORPO Training & `v1.0` Eval Harness)
+- Added `training/notebooks/train_qwen35_4b_kaggle.ipynb`: production Kaggle `T4 x2` QLoRA SFT (assistant-only masked loss) + toggleable ORPO alignment + pre-merge sanity check + 16-bit merge → `Q4_K_M` GGUF + ChatML `Modelfile` + optional HF Hub upload (AST-verified in `pytest`).
+- Added `training/ollama_export.py` (local GGUF SHA-256 verification + ChatML `Modelfile` + `ollama create` helper) and `training/model_card.py` → Hugging Face-ready `MODEL_CARD.md` (`Apache-2.0`).
+- Added `eval/compare_versions.py` → `docs/TECH_REPORT.md` comparing `v0.1` baselines vs `v1.0` SFT-only & SFT+ORPO distilled `Qwen3.5-4B` with automated `v1.0` Ship Gate verdict.
+- Added `tests/test_week9_10_training_and_compare.py` → **90 / 90 `pytest` passing**, **0 `ruff` errors** (including `training/`).
 - Added `data_pipeline/filter_and_pairs.py`: multi-stage curation pipeline (permissive license + deterministic Gate + optional Docker LT + resumable local €0 `gemma4:e4b` cross-family fact judge + pure-Python TF-IDF cosine dedup `< 0.85` + 0% frozen eval leakage gate + balanced TRL `ORPOTrainer` pair builder enforcing `<= 30%` surface / `>= 70%` substantive + persona-grouped train/val split + stratified 100-row human spot-check Markdown/JSONL exporter).
 - Added `data_pipeline/data_card.py` and generated Hugging Face-ready `DATA_CARD.md` (`CC-BY-4.0`) with § 44b UrhG compliance, Arbeitnow.com attribution, permissive teacher provenance, and exact artifact stats.
 - Synced exact live OpenRouter pricing for `qwen/qwen3.5-122b-a10b` (`$0.26/$2.08`) and `deepseek/deepseek-v3.2` (`$0.259/$0.80`) in `data_pipeline/multi_teacher.py`.

@@ -245,3 +245,24 @@ A factual, chronological log of everything built, measured, debugged, and locked
 ### Verification Snapshot (End of Week 8 €0 Build — Ready for Bulk Synthesis When Credits Added)
 - **`pytest -v`:** **86 / 86 passed** in 4.52s (including `tests/test_week8_filter_and_datacard.py`).
 - **`ruff check src data_pipeline eval tests app`:** **All checks passed (0 errors).**
+
+---
+
+## 2026-12-05 — Weeks 9–10 (€0 Training, GGUF/Ollama Export, `MODEL_CARD.md` & `v0.1` vs `v1.0` Eval Report Build)
+
+### Built & Verified (€0 Spend)
+- **Production Kaggle `T4 x2` Training Notebook (`training/notebooks/train_qwen35_4b_kaggle.ipynb`):**
+  - Built directly on empirically verified Week-0 Kaggle quirks (`CUDA_VISIBLE_DEVICES="0"`, `unsloth/Qwen3.5-4B`, `enable_thinking=False`, `<OUT_DIR>_gguf/` path check, `mmproj` filter, explicit Qwen3.5 ChatML `<|im_start|>`/`<|im_end|>` + empty `<think>\n\n</think>` `Modelfile`).
+  - Stage 1: QLoRA SFT (`r=32`, `alpha=64`, `max_seq_len=3072`, assistant-only masked loss via `train_on_responses_only`, validation checkpoints, `training_metrics.json`).
+  - Stage 2: Toggleable balanced ORPO alignment (`RUN_ORPO=True/False` for SFT-only vs SFT+ORPO ablation, `beta=0.1`, `PatchDPOTrainer()`).
+  - Pre-export sanity inference check + 16-bit merge → `Q4_K_M` GGUF + SHA-256 checksum + optional Kaggle `HF_TOKEN` Hub push.
+  - Every Python cell AST-validated in CI (`tests/test_week9_10_training_and_compare.py`).
+- **Local Ollama Packaging & Model Card (`training/ollama_export.py`, `training/model_card.py` → `MODEL_CARD.md`):**
+  - `prepare_ollama_bundle()` validates `.gguf`, writes canonical ChatML `Modelfile`, computes SHA-256 + GB size, and optionally executes `ollama create bewerbungshelfer-4b`.
+  - `build_model_card_markdown()` generates Hugging Face-ready `MODEL_CARD.md` (`license: apache-2.0`, `base_model: Qwen/Qwen3.5-4B`) from real `v0.1` / `v1.0` eval summaries and `training_metrics.json`.
+- **Version Comparison & Release Ship Gate (`eval/compare_versions.py` → `docs/TECH_REPORT.md`):**
+  - Compares `v0.1` baselines (`zeroshot_9b`, `pipeline_9b`, untuned `pipeline_4b`) vs `v1.0` SFT-only ablation and `v1.0` SFT+ORPO distilled 4B with exact `Δ` pp tables and automated **v1.0 Ship Gate** (`Gate Pass >= 90%`, `1-Page PDF = 100%`, `0% Clichés/Leaks`, `Repair Rate < 66.7%`, `Fact Judge >= 4.20/5.0`).
+
+### Verification Snapshot (All €0 Code Complete — Ready for OpenRouter Credits & Kaggle Run!)
+- **`pytest -v`:** **90 / 90 passed** in 4.23s (including `tests/test_week9_10_training_and_compare.py`).
+- **`ruff check src data_pipeline eval tests app training`:** **All checks passed (0 errors).**

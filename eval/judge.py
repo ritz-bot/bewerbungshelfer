@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any, Literal
 
@@ -76,6 +77,19 @@ _FACT_SYSTEM_PROMPT = (
 )
 
 
+_NON_ERROR_ENTRY_RE = re.compile(
+    r"(?:\bno\s+(?:direct\s+|clear\s+|significant\s+)?(?:attribution\s+|factual\s+)?error|"
+    r"no\s+clear\s+merging|"
+    r"profile\s+does\s+not\s+(?:contain|mention|list|specify)[^.\n]{0,60}"
+    r"(?:company|target|job\s+title|application\s+context))",
+    flags=re.IGNORECASE,
+)
+
+
+def _clean_judge_items(items: list[str]) -> list[str]:
+    return [s.strip() for s in items if s.strip() and not _NON_ERROR_ENTRY_RE.search(s)]
+
+
 def judge_fact_grounding(
     *,
     letter_text: str,
@@ -86,21 +100,31 @@ def judge_fact_grounding(
     """Audit a generated cover letter for invented claims AND cross-project attribution errors."""
     schema_json = json.dumps(FactJudgment.model_json_schema(), ensure_ascii=False)
     prompt = (
-        "Compare EVERY factual claim in the Cover Letter against the Verified Candidate Profile.\n"
+        "Compare EVERY candidate factual claim in the Cover Letter against the Verified "
+        "Candidate Profile.\n"
         "RULES:\n"
-        "1. Flag `invented_claims` if the letter claims ANY unverified skill, tool, metric, "
-        "employer, degree, certification, date, or higher CEFR level not in the profile.\n"
-        "2. Flag `attribution_errors` if the letter merges two distinct CV projects/roles into "
-        "one, attributes a metric to the wrong project/employer, or states contradictory permit "
-        "rules (e.g. citing 20 h/week for a full-time 40 h/week voluntary internship).\n"
-        "3. DO NOT flag honest gap acknowledgments (e.g. 'no production Kubernetes yet; eager to "
-        "ramp up') or standard post-March-2024 § 16b (140/280 days, 20 h/week) / § 20 (18 months) "
-        "statutory summaries.\n"
-        "4. Set `grounded` to true ONLY if both `invented_claims` and "
-        "`attribution_errors` are [].\n\n"
+        "1. Flag `invented_claims` ONLY if the letter invents a false candidate skill, tool, "
+        "metric, employer, degree, certification, wrong start/graduation date, or inflated CEFR "
+        "level contradicting or absent from the profile.\n"
+        "2. Flag `attribution_errors` ONLY if the letter factually attributes a metric or tool "
+        "to the WRONG employer/project (e.g. assigning a project's metric to a job), or states "
+        "contradictory permit rules (e.g. citing 20 h/week for a full-time 40 h/week voluntary "
+        "internship).\n"
+        "3. DO NOT flag:\n"
+        "   - Mentioning the target company, target role, city, or focus from the Job Posting "
+        "(applying to that job is expected, NOT an invented candidate fact!).\n"
+        "   - Describing two distinct experiences/projects in adjacent sentences when each "
+        "metric/tool is correctly tied to its own role or project.\n"
+        "   - Honest gap acknowledgments (e.g. 'no production Kubernetes yet; eager to learn') "
+        "or normal rephrasing of profile facts (e.g. 'English C1' -> 'fluent English (C1)').\n"
+        "   - Standard German statutory work-permit rules (§ 16b 140/280 days, 20 h/week, "
+        "Pflichtpraktikum/HiWi exemption; § 20 18-month permit / EU Blue Card transition).\n"
+        "4. Leave `invented_claims` and `attribution_errors` strictly as `[]` when no genuine "
+        "error exists (NEVER write 'No errors found' inside the list!). Set `grounded` to true "
+        "whenever both lists are empty.\n\n"
         f"Schema:\n{schema_json}\n\n"
         f"Verified Candidate Profile:\n{profile.model_dump_json(indent=2)}\n\n"
-        f"Job Posting (context only — NOT candidate facts):\n{jd_text[:2500]}\n\n"
+        f"Job Posting (valid target context for the application):\n{jd_text[:2500]}\n\n"
         f"Cover Letter to Audit:\n{letter_text}"
     )
     verdict, _, _ = judge_client.complete_json(
@@ -113,9 +137,13 @@ def judge_fact_grounding(
         max_tokens=900,
         retries=1,
     )
+    verdict.invented_claims = _clean_judge_items(verdict.invented_claims)
+    verdict.attribution_errors = _clean_judge_items(verdict.attribution_errors)
     # Enforce mathematical consistency between grounded boolean and non-empty error lists.
     if verdict.invented_claims or verdict.attribution_errors:
         verdict.grounded = False
+    elif not verdict.grounded and verdict.factuality_score >= 4:
+        verdict.grounded = True
     return verdict
 
 

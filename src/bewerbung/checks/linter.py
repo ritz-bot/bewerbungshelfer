@@ -143,6 +143,15 @@ def lint_letter(
                 span=(m.start(), m.end()),
             )
         )
+    for m in re.finditer(r"\b(?:exp|proj|edu)_\d+\b", text):
+        issues.append(
+            GateIssue(
+                code="PROFILE_ID_LEAK",
+                severity="error",
+                message=f"Internal profile reference ID leaked into letter: {m.group(0)!r}",
+                span=(m.start(), m.end()),
+            )
+        )
 
     # 2. Outdated German legal rules (loaded from config/rules.yaml, never hardcoded!)
     permit_16b = legal.get("student_permit_16b") or {}

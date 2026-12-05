@@ -12,7 +12,7 @@ from typing import Any, TypeVar
 from urllib.parse import urlparse
 
 import httpx
-from openai import BadRequestError, OpenAI
+from openai import APIStatusError, BadRequestError, OpenAI, RateLimitError
 from pydantic import BaseModel, ValidationError
 
 T = TypeVar("T", bound=BaseModel)
@@ -146,13 +146,27 @@ class LLMClient:
             kwargs["reasoning_effort"] = "none"
 
         t0 = time.perf_counter()
-        try:
-            completion = self._client.chat.completions.create(**kwargs)
-        except BadRequestError:
-            # Non-reasoning models or servers that reject `reasoning_effort`: retry cleanly.
-            kwargs.pop("reasoning_effort", None)
-            kwargs.pop("extra_body", None)
-            completion = self._client.chat.completions.create(**kwargs)
+        backoff_schedule = (2.0, 5.0, 10.0)
+        completion = None
+        for attempt in range(len(backoff_schedule) + 1):
+            try:
+                try:
+                    completion = self._client.chat.completions.create(**kwargs)
+                except BadRequestError:
+                    # Non-reasoning models or servers rejecting `reasoning_effort`: retry cleanly.
+                    kwargs.pop("reasoning_effort", None)
+                    kwargs.pop("extra_body", None)
+                    completion = self._client.chat.completions.create(**kwargs)
+                break
+            except RateLimitError:
+                if attempt >= len(backoff_schedule):
+                    raise
+                time.sleep(backoff_schedule[attempt])
+            except APIStatusError as exc:
+                if exc.status_code < 500 or attempt >= len(backoff_schedule):
+                    raise
+                time.sleep(backoff_schedule[attempt])
+        assert completion is not None
         latency_s = time.perf_counter() - t0
 
         raw_content = (completion.choices[0].message.content or "").strip()

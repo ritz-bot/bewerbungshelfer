@@ -397,3 +397,37 @@ def test_data_card_markdown_contains_mandatory_sections_and_attribution() -> Non
     assert "300" in md
     assert "600" in md
     assert (REPO_ROOT / "DATA_CARD.md").exists()
+
+
+def test_judge_clean_items_strips_non_error_meta_statements() -> None:
+    from eval.judge import _clean_judge_items
+
+    raw_items = [
+        "No direct attribution errors found in the letter.",
+        "Profile does not mention the target company JuraSense GmbH.",
+        "Claimed 5 years of production Rust experience not present in profile.",
+        "   ",
+    ]
+    cleaned = _clean_judge_items(raw_items)
+    assert cleaned == ["Claimed 5 years of production Rust experience not present in profile."]
+
+
+def test_entity_grounding_allows_honest_gap_framing_phrases() -> None:
+    from bewerbung.checks.entity_grounding import check_entity_grounding
+
+    persona = _load_first_persona()
+    # Pick a known tech term absent from persona skills to test honest gap framing
+    absent_skill = "Kotlin" if "Kotlin" not in persona.skills else "COBOL"
+    en_draft = (
+        f"While {absent_skill} is listed as a plus, my software engineering background "
+        "provides a solid foundation for quickly learning it."
+    )
+    res_en = check_entity_grounding(en_draft, persona)
+    assert res_en.passed is True, f"EN honest gap wrongly flagged: {res_en.issues}"
+
+    de_draft = (
+        f"{absent_skill} habe ich im Produktivbetrieb noch nicht eingesetzt, "
+        "arbeite mich aber strukturiert darin ein."
+    )
+    res_de = check_entity_grounding(de_draft, persona)
+    assert res_de.passed is True, f"DE honest gap wrongly flagged: {res_de.issues}"

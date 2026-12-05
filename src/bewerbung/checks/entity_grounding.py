@@ -114,10 +114,14 @@ ALLOWED_NUMERIC_TOKENS: set[str] = {
 
 _GAP_FRAMING_RE = re.compile(
     r"(?:arbeite\s+mich[^.\n]{0,45}ein|einarbeiten|noch\s+keine|fehlt\s+mir|"
-    r"keine\s+(?:direkte[ns]?\s+|produktive[ns]?\s+|bisherige[ns]?\s+)?erfahrung|"
+    r"noch\s+nicht\s+(?:eingesetzt|produktiv|genutzt|gearbeitet)|"
+    r"keine\s+(?:direkte[ns]?\s+|produktive[ns]?\s+|bisherige[ns]?\s+|spezifische[ns]?\s+)?erfahrung|"
     r"erfahrung[^.\n]{0,35}(?:nicht\s+vor|besitze\s+ich\s+(?:bisher\s+)?nicht|fehlt)|"
     r"rather\s+than|eager\s+to\s+learn|ramp\s+up|new\s+to|currently\s+learning|"
-    r"no\s+(?:prior\s+|direct\s+|production\s+)?experience|limited\s+experience|"
+    r"(?:quickly|rapidly|readily)\s+(?:learn\w*|pick\s+up|adopt\w*|transition\w*)|"
+    r"listed\s+as\s+a\s+(?:plus|nice[- ]to[- ]have|bonus)|"
+    r"(?:have\s+not|haven't|not\s+yet)\s+(?:used|worked\s+with|had\s+direct)|"
+    r"no\s+(?:prior\s+|direct\s+|production\s+)?experience|limited\s+experience|lack\s+direct|"
     r"bisher\s+nicht|auf\s+dieser\s+(?:basis|grundlage)[^.\n]{0,40}ein)",
     flags=re.IGNORECASE,
 )

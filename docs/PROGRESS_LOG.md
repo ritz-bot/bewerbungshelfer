@@ -266,3 +266,26 @@ A factual, chronological log of everything built, measured, debugged, and locked
 ### Verification Snapshot (All €0 Code Complete — Ready for OpenRouter Credits & Kaggle Run!)
 - **`pytest -v`:** **90 / 90 passed** in 4.23s (including `tests/test_week9_10_training_and_compare.py`).
 - **`ruff check src data_pipeline eval tests app training`:** **All checks passed (0 errors).**
+
+---
+
+## 2026-12-05 — Live 50-Sample OpenRouter 3-Teacher Pilot (`$0.2047`) & Pipeline Calibration
+
+### Measured Pilot Results (`data/synth/pilot_run/` & `curated_pilot_v2_run/`, gitignored)
+- **Total Live Spend:** **`$0.2047` USD** (`111` OpenRouter API calls across 50 synthetic JDs, `triage` + `writer` + conditional `repair`):
+  - `qwen/qwen3.5-122b-a10b`: `45` calls (`$0.0844`) — `19/19` triage, `16/19` writer, **`0/16` (`0%`) `PROFILE_ID_LEAK`**, **`14/16` (`87.5%`) calibrated `gemma4:e4b` PASS (`4.75/5.0`)**.
+  - `mistralai/mistral-large-2512`: `41` calls (`$0.0908`) — `15/20` triage (`5` transient upstream `429` bursts), `13/15` writer, `1/13` `PROFILE_ID_LEAK`, **`8/12` (`66.7%`) calibrated `gemma4:e4b` PASS (`4.33/5.0`)**.
+  - `deepseek/deepseek-v3.2`: `25` calls (`$0.0295`) — `11/11` triage, `11/11` writer, **`8/11` (`72.7%`) leaked internal `(exp_1)`/`(proj_1)` IDs** before the new linter guard, **`2/3` (`66.7%`) calibrated `gemma4:e4b` PASS (`4.33/5.0`)**.
+- **Curated Pilot Funnel (`filter_and_pairs.py` + local €0 `gemma4:e4b`):**
+  - `101` raw SFT → `92` after deterministic gate (`9` caught by new `PROFILE_ID_LEAK` rule) → **`85` after calibrated `gemma4:e4b` fact judge (`24/31 = 77.4%` writer pass, up from `20%` pre-calibration)** → `85` after TF-IDF cosine dedup (`0` near-dupes) → `78 train / 7 val` (persona-grouped), **`16` valid `100%`-substantive ORPO pairs**, **`0` eval leaks** (`max_5gram_jaccard = 0.0135`).
+- **5 Pilot-Driven Surgical Fixes Shipped Before Bulk Run:**
+  1. `src/bewerbung/checks/linter.py`: Added `PROFILE_ID_LEAK` error catching leaked `(exp_1)`/`(proj_2)`/`(edu_1)` IDs live on Call 2 so Call 3 repairs them cleanly (and yields ORPO pairs!).
+  2. `src/bewerbung/llm/client.py`: Added 3-attempt exponential backoff (`2s → 5s → 10s`) on HTTP `429` (`RateLimitError`) and `5xx` `APIStatusError`.
+  3. `src/bewerbung/checks/entity_grounding.py`: Expanded `_GAP_FRAMING_RE` for honest DE/EN gap acknowledgments (`"listed as a plus"`, `"quickly learning"`, `"noch nicht eingesetzt"`).
+  4. `eval/judge.py`: Calibrated `judge_fact_grounding()` prompt & `_clean_judge_items()` filter to stop false-flagging target-company mentions and meta-negations (`"No direct attribution errors found"`).
+  5. `data_pipeline/synth_jds.py` + `data/synth/synth_jds_600.jsonl`: Deduplicated `must_skills`/`nice_skills` (`dict.fromkeys`) eliminating duplicate skill strings (`"Kotlin or Kotlin"`).
+- **Projected Full Bulk Synthesis Cost (600 JDs × 4 Tasks):** **`~$4.00–$5.50` total** (~3× cheaper than original `$15` estimate).
+
+### Verification Snapshot (Pilot Complete — Ready for Full 600-JD Bulk Run)
+- **`pytest -v`:** **93 / 93 passed** in 4.67s (added regression tests for `PROFILE_ID_LEAK`, `_clean_judge_items`, and honest gap framing).
+- **`ruff check src data_pipeline eval tests app training`:** **All checks passed (0 errors).**

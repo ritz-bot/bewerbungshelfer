@@ -981,9 +981,9 @@ def generate_synthetic_jds(
         # Ground must-have in persona skills + 1 realistic gap in nice-to-have
         p_skill_set = set(persona.skills)
         matched_prim = [s for s in prim_skills if s in p_skill_set]
-        must_skills = (matched_prim + list(prim_skills))[:3]
+        must_skills = list(dict.fromkeys([*matched_prim, *prim_skills]))[:3]
         gap_candidates = [s for s in sec_skills if s not in p_skill_set]
-        nice_skills = (gap_candidates + list(sec_skills))[:2]
+        nice_skills = list(dict.fromkeys([*gap_candidates, *sec_skills]))[:2]
 
         company = _build_unique_company(archetype, city, used_companies, forbidden_companies, rng)
         contact_str, contact_sal = _make_contact(archetype=archetype, language=lang, rng=rng)

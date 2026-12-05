@@ -63,3 +63,16 @@ def test_linter_catches_register_mixing() -> None:
     sie_in_du = "gerne unterstütze ich Sie und Ihr Team bei Ihnen vor Ort." + body_pad
     res2 = lint_letter(sie_in_du, language="de", tone="du", is_body_only=True)
     assert "REGISTER_MIX_SIE_IN_DU" in {i.code for i in res2.issues}
+
+
+def test_linter_catches_profile_id_leak() -> None:
+    body_pad = " technische Umsetzung in Python und SQL im Team. " * 40
+    leaked = "bei Acme GmbH (exp_1) und meinem Projekt (proj_2) arbeitete ich an APIs." + body_pad
+    res = lint_letter(leaked, language="de", tone="sie", is_body_only=True)
+    codes = [i.code for i in res.issues if i.severity == "error"]
+    assert res.passed is False
+    assert codes.count("PROFILE_ID_LEAK") == 2
+
+    clean = "mein Fokus auf experience_level und project_scope passt zu Ihrer Stelle." + body_pad
+    res_clean = lint_letter(clean, language="de", tone="sie", is_body_only=True)
+    assert "PROFILE_ID_LEAK" not in {i.code for i in res_clean.issues}

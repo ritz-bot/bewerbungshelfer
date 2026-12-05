@@ -2,7 +2,7 @@
 
 Open-source, local-first German tech job-application assistant for international students and non-EU graduates applying to **Werkstudent**, **Praktikum**, **HiWi / Abschlussarbeit**, and entry-level tech roles (AI/ML, Software Engineering, Data Science) in Germany.
 
-> **Current Status:** **Weeks 0–2 (Phase 1a + 1b) Complete** — `51/51 pytest` passing, `0 ruff` errors, working end-to-end CLI generating visually verified 1-page DIN 5008 Form B PDFs (DE & EN) on local Ollama `qwen3.5:9b` (2 calls, `Gate: PASS`). Next up: **Week 3** (held-out copyright-clean evaluation set + `docs/ARCHITECTURE.md`).
+> **Current Status:** **Weeks 0–3 (`v0.1.0-alpha` + Frozen Eval Suite) Complete** — `56/56 pytest` passing, `0 ruff` errors, working end-to-end CLI generating 1-page DIN 5008 PDFs (DE & EN), **frozen copyright-clean eval set** (`28 personas + 100 JDs + 30 traps + 30 flawed/controls`, `SHA256SUMS` locked), `docs/ARCHITECTURE.md`, and 18 KB norms + 6 gold exemplars. Next up: **Week 4** (3-tab Streamlit UI, GitHub CI, HF Space & classmate beta).
 
 ---
 
@@ -12,8 +12,10 @@ Open-source, local-first German tech job-application assistant for international
 |---|---|
 | [`PLAN.md`](./PLAN.md) | Master technical specification, German norms, dataset/training strategy, evaluation gates, and `VERIFY-1..12` audit log |
 | [`ROADMAP.md`](./ROADMAP.md) | Session-by-session 12-week (~137 h) solo execution guide with exit gates & fallbacks |
+| [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | System architecture: Call 0→1→2→Gate→3 flow, deterministic vs LLM split, KB routing, honest fact-checking |
 | [`docs/DECISIONS.md`](./docs/DECISIONS.md) | **15 Architecture Decision Records (ADRs)** documenting *why* each design/model/legal choice beat alternatives |
 | [`docs/PROGRESS_LOG.md`](./docs/PROGRESS_LOG.md) | Chronological engineering log of live bugs caught, fixes, and measurements |
+| [`eval/eval_set/README.md`](./eval/eval_set/README.md) | Frozen copyright-clean held-out evaluation suite (`28 personas`, `100 JDs`, `30 traps`, `30 flawed/controls`, `SHA256SUMS`) |
 | [`eval/bakeoff/results.md`](./eval/bakeoff/results.md) | 120-generation Week-0 local model bake-off results on Apple M2 Pro (16 GB) |
 | [`CHANGELOG.md`](./CHANGELOG.md) | Versioned project changelog |
 
@@ -57,10 +59,11 @@ Upload [`training/notebooks/smoke_test_kaggle.ipynb`](./training/notebooks/smoke
 
 ---
 
-## Implemented Modules (Through Week 2)
+## Implemented Modules (Through Week 3)
 
 - `config/rules.yaml` — Externalized § 16b (`140/280`) & § 20 (`18 mo`) AufenthG rules, DIN 5008 bounds, banned clichés, outdated-law patterns.
-- `knowledge/` (`CC-BY-4.0`) — 12 YAML-tagged German norm docs + 4 independent linter-verified gold exemplar bodies.
+- `knowledge/` (`CC-BY-4.0`) — 18 YAML-tagged German norm docs + 6 independent linter-verified gold exemplar bodies.
+- `eval/eval_set/` — Frozen copyright-clean benchmark (`28 personas`, `100 JDs`, `30 traps`, `30 flawed/control letters`, `SHA256SUMS` locked in CI).
 - `src/bewerbung/parsing/` — Canonical Pydantic v2 schemas (`schemas.py`) + `pymupdf` CV extraction, ATS check & SHA-256 cached Call-0 parser (`cv_parser.py`).
 - `src/bewerbung/llm/` — OpenAI-compatible client (`client.py`, loopback proxy-safe, `reasoning_effort="none"`, JSON retry) + stateful `<plan>/<letter>` stream parser (`structured.py`).
 - `src/bewerbung/kb/router.py` — Deterministic YAML metadata router + `rank-bm25` lexical search.

@@ -74,17 +74,19 @@ _SIE_MARKERS_RE = re.compile(
 )
 _PHOTO_FORBIDDEN_RE = re.compile(
     r"\b(?:ohne\s+(?:bewerbungs)?foto|bitte\s+kein\s+foto|anonymisierte[rn]?\s+bewerbung|"
-    r"do\s+not\s+include\s+a\s+photo|no\s+photo)\b",
+    r"do\s+not\s+include\s+a\s+photo|no\s+photo|without\s+(?:a\s+)?(?:application\s+)?photo)\b",
     flags=re.IGNORECASE,
 )
 _GERMAN_C1_RE = re.compile(
     r"(?:(?:verhandlungssichere[ns]?|muttersprachliche[ns]?|sehr\s+gute|fließende|fliessende|"
     r"fluent|business[- ]fluent)\s+(?:deutschkenntnisse|deutsch|german)|"
-    r"(?:deutsch|german)[^.\n]{0,35}\b(?:c1|c2|verhandlungssicher|muttersprachlich|fließend|fluent)\b)",
+    r"(?:deutschkenntnisse|deutsch|german)(?:(?!englisch|english)[^.,;\n]){0,25}\b"
+    r"(?:c1|c2|verhandlungssicher|muttersprachlich|fließend|fluent)\b)",
     flags=re.IGNORECASE,
 )
 _GERMAN_B2_RE = re.compile(
-    r"(?:gute\s+deutschkenntnisse|(?:deutsch|german)[^.\n]{0,35}\bb2\b)",
+    r"(?:gute\s+deutschkenntnisse|"
+    r"(?:deutschkenntnisse|deutsch|german)(?:(?!englisch|english)[^.,;\n]){0,25}\bb2\b)",
     flags=re.IGNORECASE,
 )
 _PFLICHT_ONLY_RE = re.compile(

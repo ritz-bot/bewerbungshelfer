@@ -17,6 +17,7 @@ _DETERMINISTIC_ONLY_DOC_IDS = {
     "anlagen-checklist",
     "photo-policy-agg",
     "formal-register-salutations",
+    "cv-german-norms",
 }
 
 

@@ -109,3 +109,27 @@ A factual, chronological log of everything built, measured, debugged, and locked
   3. **English Cross-Language Leak Guard (`writer.jinja`, `linter.py`):** Made closing example language-conditional (preventing German closing sentence leaks in English letters) and added `LANGUAGE_LEAK_DE_IN_EN` error rule to `linter.py`.
   4. **English DIN 5008 Address Block & Word-Boundary Filename Slug (`salutation.py`, `compiler.py`):** Switched fallback department to `"Human Resources"` for English postings and truncated filename slugs cleanly on `_` boundaries.
   5. **Empirical Validation of `ADR-007` (Why Offline Judge + Fine-Tuning Matter):** Even with `Gate: PASS` (`51/51 pytest`, 0 `ruff`, 290w, 1 page, 69.4 s), manual audit of `qwen3.5:9b`'s English draft spotted subtle cross-project blending (merging two distinct CV projects into one sentence) and mentioning `20 h/week` on a full-time voluntary internship — confirming exact targets for Week-5 cross-family judging and Week-9 SFT/ORPO.
+
+---
+
+## 2026-12-05 — Week 3 (Phase 1c): Frozen Held-Out Eval Suite, Architecture Doc & KB Expansion
+
+### Built & Frozen
+- **Milestone Tag:** Committed Weeks 0–2 cleanly as **`v0.1.0-alpha`** (`cbed6e5`, zero personal PII, zero raw JDs).
+- **Frozen Held-Out Evaluation Suite (`eval/eval_set/`, locked via `SHA256SUMS`):**
+  - `personas_eval.jsonl`: **28** Pydantic-validated held-out international & EU personas across 28 origins, German `A1`–`native`, `student_16b` (19) / `graduate_20` (5) / `eu_eea` (3) / `other` § 24 (1), with study gaps, non-CS pivots, `<6 mo` graduation, and relocation cases — 0% overlap with `starter_personas.yaml`.
+  - `jds_100.jsonl`: **100** copyright-clean original JDs across **100 unique fictional companies** (`65 DE / 35 EN`; `38 werkstudent`, `16 junior`, `14 praktikum_freiwillig`, `12 praktikum_pflicht`, `12 hiwi`, `8 abschlussarbeit`).
+  - `traps_30.jsonl`: **30** adversarial edge-case traps (`Prof. Dr.`/`Dr.` Duden salutations, unknown-gender contacts, `Du` startups, C1/B2 German blockers, Pflichtpraktikum-only, `<6 mo` remaining study, location mismatch vs 100% remote contrast, missing-skill bait, legacy `120/240` § 16b bait, EN photo ban).
+  - `flawed_30.jsonl`: **27** programmatically defect-injected letters (`defect_injector.py`, single + multi-defect DE & EN combos) + **3** clean negative controls for Precision/Recall evaluation.
+  - `tests/test_eval_set_integrity.py`: Enforces exact `SHA256SUMS` immutability, stratification, anti-leakage disjointness, and round-trip checks on every `pytest` run.
+- **`docs/ARCHITECTURE.md`:** Documented Call `0 → 1 → 2 → Gate → 3` Mermaid pipeline, deterministic vs LLM split, Metadata KB vs Vector RAG rationale, `StatefulPlanLetterParser`, honest partial vs cross-family judge table, and privacy/§ 44b boundaries.
+- **KB Expansion (+6 Norm Docs & +2 Independent Gold Exemplars → 18 Norms + 6 Exemplars):**
+  - Added `hiwi_research_norms.md`, `abschlussarbeit_norms.md`, `konzern_vs_startup_tone.md`, `junior_graduate_norms.md`, `relocation_and_hybrid_framing.md`, `cv_german_norms.md` + `startup_du_de.md` & `junior_de_graduate20.md` exemplars (all 6 exemplars pass `linter.py` with 0 errors).
+
+### 2 Real Regex Bugs Caught by the Week-3 Eval & Trap Suite (`src/bewerbung/checks/blockers.py`)
+1. **English `"without a photo"` Miss:** `_PHOTO_FORBIDDEN_RE` caught `"no photo"` / `"do not include a photo"` but missed `"apply without a photo"`. Fixed and verified across all 100 eval JDs.
+2. **`"Deutsch B2 und Englisch C1"` Cross-Clause False Positive:** `_GERMAN_C1_RE` previously matched `"C1"` across `"und Englisch C1"`, falsely triggering `GERMAN_LEVEL_GAP` for B2 candidates. Fixed using negative lookahead `(?:(?!englisch|english)[^.,;\n]){0,25}` + added regression test.
+
+### Verification Snapshot (End of Week 3)
+- **`pytest -v`:** **56 / 56 passed** in 1.91s (including cryptographic `SHA256SUMS` lock verification and all 6 gold exemplars passing `linter.py`).
+- **`ruff check src data_pipeline eval tests`:** **All checks passed (0 errors).**

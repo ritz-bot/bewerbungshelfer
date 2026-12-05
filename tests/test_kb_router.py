@@ -7,12 +7,12 @@ from pathlib import Path
 from bewerbung.kb.router import KnowledgeRouter
 
 
-def test_kb_loads_12_core_norms_and_4_exemplars() -> None:
+def test_kb_loads_core_norms_and_exemplars() -> None:
     router = KnowledgeRouter(Path("knowledge"))
     norms = [d for d in router.docs if d.kind == "norm"]
     exemplars = [d for d in router.docs if d.kind == "exemplar"]
-    assert len(norms) == 12
-    assert len(exemplars) == 4
+    assert len(norms) == 18
+    assert len(exemplars) == 6
 
 
 def test_route_werkstudent_non_eu_always_includes_16b_and_norms() -> None:

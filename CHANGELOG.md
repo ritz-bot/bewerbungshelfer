@@ -4,6 +4,14 @@ All notable changes to **Bewerbungshelfer** are documented in this file.
 
 ## [Unreleased] — Active Development
 
+### Week 3 (Phase 1c — Frozen Eval Suite, Architecture Doc & KB Expansion)
+- Tagged Weeks 0–2 as **`v0.1.0-alpha`** (`cbed6e5`).
+- Built and cryptographically froze the held-out copyright-clean evaluation suite under `eval/eval_set/` (`SHA256SUMS` + CI integrity test `tests/test_eval_set_integrity.py`): 28 held-out personas, 100 original JDs (65 DE / 35 EN across 100 unique fictional companies), 30 adversarial traps, and 30 flawed/control letters.
+- Authored `docs/ARCHITECTURE.md` (Call 0→1→2→Gate→3 Mermaid flow, deterministic vs LLM split, Metadata KB vs Vector RAG, stateful stream parser, honest partial vs LLM judging).
+- Expanded `knowledge/` to **18 norm docs + 6 independent gold exemplars** (added HiWi, Abschlussarbeit, Konzern vs Startup tone, Junior/§ 20, Relocation, German CV norms, plus `Du` startup and `§ 20` Junior exemplars).
+- Fixed 2 regex bugs in `blockers.py` caught by the eval suite (`without a photo` detection and preventing `"Deutsch B2 und Englisch C1"` false-positive German gaps).
+- Test suite expanded to **56 / 56 `pytest` passing**, **0 `ruff` errors**.
+
 ### Week 2 (Phase 1b — Full 2–3 Call Pipeline, DIN 5008 Typst PDF & CLI)
 - Bundled official OFL Inter variable fonts (`src/bewerbung/render/fonts/`) and built offline DIN 5008 Form B Typst compiler (`anschreiben.typ`, `compiler.py`) with JSON `sys_inputs` and strict `pymupdf` `page_count == 1` check.
 - Implemented CV PDF extraction + ATS reading-order sanity checker + SHA-256 cached Call-0 parser (`src/bewerbung/parsing/cv_parser.py`).
